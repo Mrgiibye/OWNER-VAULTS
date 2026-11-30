@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MR.GIIBYE · OWNER VAULT</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg: #060607;
+  --surface: rgba(16, 17, 20, 0.78);
+  --surface-elevated: rgba(24, 25, 29, 0.9);
+  --line: rgba(255, 255, 255, 0.11);
+  --line-bright: rgba(255, 255, 255, 0.28);
+  --text: #f5f5f7;
+  --muted: #8c8f99;
+  --silver: #d6d8e0;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14.5px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Luxury monochrome ambient canvas */
+.bg-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 5%, rgba(255, 255, 255, 0.08), transparent 60%),
+    radial-gradient(ellipse 65% 55% at 88% 20%, rgba(205, 210, 225, 0.065), transparent 62%),
+    radial-gradient(ellipse 80% 60% at 50% 100%, rgba(255, 255, 255, 0.05), transparent 65%),
+    linear-gradient(180deg, #050506 0%, #0b0c0e 55%, #060607 100%);
+}
+
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(88px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.aurora.a {
+  width: 500px;
+  height: 500px;
+  top: -150px;
+  left: -120px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14), transparent 70%);
+  animation: floatA 20s var(--ease) infinite alternate;
+}
+
+.aurora.b {
+  width: 560px;
+  height: 560px;
+  top: 22%;
+  right: -180px;
+  background: radial-gradient(circle, rgba(215, 220, 235, 0.1), transparent 70%);
+  animation: floatB 24s var(--ease) infinite alternate;
+}
+
+.grid-veil {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.78) 10%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.78) 10%, transparent 78%);
+}
+
+@keyframes floatA {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(60px, 50px, 0) scale(1.08); }
+}
+
+@keyframes floatB {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-65px, -40px, 0) scale(1.06); }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rise-in { animation: riseIn 0.48s var(--spring) both; }
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 22px 18px 48px;
+}
+
+/* Auth Card */
+.auth-shell {
+  min-height: 90vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 36px 28px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  animation: riseIn 0.55s var(--spring) both;
+}
+
+.crest {
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #ffffff, #cfd2dc);
+  color: #070709;
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: -0.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 30px rgba(255, 255, 255, 0.14);
+}
+
+.auth-card h1 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  margin-top: 16px;
+}
+
+.tag {
+  font-size: 11px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px 14px;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(9, 10, 13, 0.75);
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.24s var(--ease), background-color 0.24s var(--ease), box-shadow 0.24s var(--ease);
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--line-bright);
+  background: rgba(15, 16, 20, 0.95);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+}
+
+button {
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, #ffffff, #e2e4ec);
+  color: #070709;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: transform 0.22s var(--spring), box-shadow 0.22s var(--ease), background 0.22s var(--ease), border-color 0.22s var(--ease);
+}
+
+button:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 24px rgba(255, 255, 255, 0.12);
+}
+
+button:active { transform: translateY(0) scale(0.985); }
+
+button.ghost {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--silver);
+  border-color: var(--line);
+}
+
+button.ghost:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--line-bright);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* Topbar */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.brand-group { display: flex; align-items: center; gap: 12px; }
+.brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.3px; }
+.brand-sub { font-size: 12px; color: var(--muted); }
+
+.lock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line-bright);
+  color: var(--text);
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.kpi {
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: transform 0.28s var(--spring), border-color 0.28s var(--ease), background 0.28s var(--ease);
+}
+
+.kpi:hover {
+  transform: translateY(-3px);
+  border-color: var(--line-bright);
+  background: var(--surface-elevated);
+}
+
+.kpi-label { font-size: 12px; color: var(--muted); letter-spacing: 0.3px; }
+.kpi-val { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-top: 6px; }
+
+/* Panels & Tabs */
+.panel {
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.seg-tabs {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(9, 10, 13, 0.8);
+  border: 1px solid var(--line);
+  gap: 4px;
+}
+
+.seg-btn {
+  padding: 7px 14px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.seg-btn.active {
+  background: #ffffff;
+  color: #070709;
+}
+
+.rows { display: flex; flex-direction: column; gap: 10px; }
+
+.data-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(12, 13, 16, 0.72);
+  border: 1px solid var(--line);
+  flex-wrap: wrap;
+  animation: riseIn 0.35s var(--spring) both;
+  transition: border-color 0.22s var(--ease), background 0.22s var(--ease), transform 0.22s var(--ease);
+}
+
+.data-row:hover {
+  border-color: var(--line-bright);
+  background: rgba(22, 24, 29, 0.85);
+  transform: translateY(-1px);
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line-bright);
+  color: var(--text);
+}
+
+.muted { color: var(--muted); font-size: 12.5px; }
+.inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.hidden { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 820px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-stage" aria-hidden="true">
+  <div class="aurora a"></div>
+  <div class="aurora b"></div>
+  <div class="grid-veil"></div>
+</div>
+
+<!-- SINGLE-OWNER GATE -->
+<div id="authGate" class="wrap auth-shell">
+  <div class="auth-card">
+    <div class="crest">MG</div>
+    <h1>OWNER VAULT</h1>
+    <div class="tag">Private Single-Account Access</div>
+
+    <input id="email" type="email" placeholder="Owner Email" autocomplete="email">
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+    <button style="width:100%;margin-top:14px" onclick="signIn()">Unlock Vault</button>
+    <p id="authStatus" class="muted" style="margin-top:12px;text-align:center"></p>
+  </div>
+</div>
+
+<!-- OWNER DASHBOARD -->
+<div id="vaultApp" class="wrap hidden rise-in">
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="crest" style="width:40px;height:40px;border-radius:12px;font-size:13px">MG</div>
+      <div>
+        <div class="brand-title">MR.GIIBYE · DATA VAULT</div>
+        <div id="sessionIdentity" class="brand-sub"></div>
+      </div>
+    </div>
+
+    <div class="inline">
+      <span class="lock-chip">Owner Only</span>
+      <button class="ghost" onclick="refreshAll()">Sync Data</button>
+      <button class="ghost" onclick="signOut()">Lock</button>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Total Subscriptions</div>
+      <div class="kpi-val" id="kTotal">0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Active PRO</div>
+      <div class="kpi-val" id="kActive">0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Pending Payment</div>
+      <div class="kpi-val" id="kPending">0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Est. Monthly ($)</div>
+      <div class="kpi-val" id="kRevenue">$0</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <div class="seg-tabs">
+        <button id="tabSubs" class="seg-btn active" onclick="switchView('subs')">Subscriptions</button>
+        <button id="tabNotes" class="seg-btn" onclick="switchView('notes')">Private Vault Notes</button>
+      </div>
+
+      <div id="subControls" class="inline">
+        <input id="searchBox" type="search" placeholder="Search email or plan..." style="width:210px;margin:0" oninput="renderSubs()">
+        <select id="filterState" style="width:165px;margin:0" onchange="renderSubs()">
+          <option value="all">All Status</option>
+          <option value="active">Active</option>
+          <option value="pending_payment">Pending</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="viewSubs" class="rows"></div>
+
+    <div id="viewNotes" class="hidden">
+      <div class="inline" style="margin-bottom:12px">
+        <input id="noteTitle" placeholder="Note title (e.g. Billing launch / Payout check)" style="flex:1;min-width:200px;margin:0">
+        <button onclick="addVaultNote()">Save Note</button>
+      </div>
+      <textarea id="noteBody" rows="3" placeholder="Private owner records, notes, or reminders..."></textarea>
+      <div id="notesList" class="rows" style="margin-top:14px"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
+
+// ĐỔI EMAIL NÀY THÀNH EMAIL DUY NHẤT CỦA BẠN (CHỮ THƯỜNG)
+const OWNER_EMAIL = "thanhxuan1963ct@gmail.com";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s || "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
+
+let currentUser = null;
+let subs = [];
+let vaultNotes = [];
+
+function isAuthorizedOwner(u) {
+  if (!u?.email) return false;
+  return u.email.trim().toLowerCase() === OWNER_EMAIL.trim().toLowerCase();
+}
+
+async function signIn() {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if (!email || !password) {
+    $("authStatus").textContent = "Please enter email and password.";
+    return;
+  }
+  $("authStatus").textContent = "Verifying owner credentials...";
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  if (error) $("authStatus").textContent = error.message;
+}
+
+async function signOut() {
+  await db.auth.signOut();
+}
+
+function switchView(mode) {
+  const isSubs = mode === "subs";
+  $("tabSubs").classList.toggle("active", isSubs);
+  $("tabNotes").classList.toggle("active", !isSubs);
+  $("viewSubs").classList.toggle("hidden", !isSubs);
+  $("viewNotes").classList.toggle("hidden", isSubs);
+  $("subControls").classList.toggle("hidden", !isSubs);
+}
+
+async function refreshAll() {
+  await Promise.all([loadSubs(), loadVaultNotes()]);
+}
+
+async function loadSubs() {
+  const { data, error } = await db
+    .from("subscriptions")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(500);
+
+  if (error) {
+    $("viewSubs").innerHTML = `<p class="muted">Subscriptions error: ${esc(error.message)}</p>`;
+    return;
+  }
+  subs = data || [];
+  updateKPIs();
+  renderSubs();
+}
+
+function updateKPIs() {
+  const active = subs.filter(r => r.status === "active");
+  const pending = subs.filter(r => r.status !== "active");
+  const revenue = active.reduce((sum, r) => sum + (Number(r.amount_usd) || 0), 0);
+
+  $("kTotal").textContent = String(subs.length);
+  $("kActive").textContent = String(active.length);
+  $("kPending").textContent = String(pending.length);
+  $("kRevenue").textContent = "$" + revenue;
+}
+
+function renderSubs() {
+  const q = ($("searchBox")?.value || "").trim().toLowerCase();
+  const st = $("filterState")?.value || "all";
+
+  const filtered = subs.filter(r => {
+    const matchState = st === "all" || r.status === st;
+    const matchQuery = !q ||
+      (r.email || "").toLowerCase().includes(q) ||
+      (r.plan_price || "").toLowerCase().includes(q);
+    return matchState && matchQuery;
+  });
+
+  $("viewSubs").innerHTML = filtered.map(r => `
+    <div class="data-row">
+      <div>
+        <b>${esc(r.email || r.user_id)}</b>
+        <div class="muted">${esc(r.plan_price || "$1/month")} · ${new Date(r.created_at).toLocaleString()}</div>
+      </div>
+      <div class="inline">
+        <span class="badge">${esc(r.status || "pending_payment")}</span>
+        <button onclick="setSubState('${esc(r.user_id)}', 'active')">Activate</button>
+        <button class="ghost" onclick="setSubState('${esc(r.user_id)}', 'pending_payment')">Pending</button>
+      </div>
+    </div>
+  `).join("") || `<p class="muted">No matching subscription records.</p>`;
+}
+
+async function setSubState(userId, status) {
+  const { error } = await db
+    .from("subscriptions")
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq("user_id", userId);
+
+  if (error) {
+    alert("Update failed: " + error.message);
+    return;
+  }
+  await loadSubs();
+}
+
+async function loadVaultNotes() {
+  if (!currentUser) return;
+  const { data, error } = await db
+    .from("user_data")
+    .select("data")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+
+  if (!error && data?.data?.owner_notes) {
+    vaultNotes = data.data.owner_notes;
+  } else {
+    vaultNotes = [];
+  }
+  renderVaultNotes();
+}
+
+async function addVaultNote() {
+  if (!currentUser) return;
+  const title = $("noteTitle").value.trim();
+  const body = $("noteBody").value.trim();
+  if (!title && !body) return;
+
+  vaultNotes.unshift({
+    id: String(Date.now()),
+    title: title || "Untitled",
+    body,
+    created_at: new Date().toISOString()
+  });
+
+  const { data: existing } = await db
+    .from("user_data")
+    .select("data")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+
+  const merged = { ...(existing?.data || {}), owner_notes: vaultNotes };
+  const { error } = await db
+    .from("user_data")
+    .upsert({ user_id: currentUser.id, data: merged, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+
+  if (error) {
+    alert("Save failed: " + error.message);
+    return;
+  }
+
+  $("noteTitle").value = "";
+  $("noteBody").value = "";
+  renderVaultNotes();
+}
+
+function renderVaultNotes() {
+  $("notesList").innerHTML = vaultNotes.map(n => `
+    <div class="data-row">
+      <div>
+        <b>${esc(n.title)}</b>
+        <div class="muted">${esc(n.body)}</div>
+        <div class="muted" style="margin-top:4px">${new Date(n.created_at).toLocaleString()}</div>
+      </div>
+    </div>
+  `).join("") || `<p class="muted">No private notes saved yet.</p>`;
+}
+
+db.auth.onAuthStateChange(async (_, session) => {
+  const u = session?.user || null;
+
+  if (u && !isAuthorizedOwner(u)) {
+    currentUser = null;
+    $("authGate").classList.remove("hidden");
+    $("vaultApp").classList.add("hidden");
+    $("authStatus").textContent = "Access denied: this vault is restricted to the owner account.";
+    await db.auth.signOut();
+    return;
+  }
+
+  currentUser = u;
+  $("authGate").classList.toggle("hidden", !!u);
+  $("vaultApp").classList.toggle("hidden", !u);
+
+  if (u) {
+    $("authStatus").textContent = "";
+    $("sessionIdentity").textContent = `Signed in as ${u.email}`;
+    await refreshAll();
+  }
+});
+</script>
+</body>
+</html>
