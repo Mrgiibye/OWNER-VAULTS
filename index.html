@@ -413,15 +413,15 @@ button.ghost:hover {
 
   <section class="kpi-grid">
     <div class="kpi">
-      <div class="kpi-label">Total Subscriptions</div>
+      <div class="kpi-label">Registered Accounts</div>
       <div class="kpi-val" id="kTotal">0</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Active PRO</div>
+      <div class="kpi-label">Active Premium</div>
       <div class="kpi-val" id="kActive">0</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Pending Payment</div>
+      <div class="kpi-label">Pending / Free</div>
       <div class="kpi-val" id="kPending">0</div>
     </div>
     <div class="kpi">
@@ -433,16 +433,17 @@ button.ghost:hover {
   <section class="panel">
     <div class="toolbar">
       <div class="seg-tabs">
-        <button id="tabSubs" class="seg-btn active" onclick="switchView('subs')">Subscriptions</button>
+        <button id="tabSubs" class="seg-btn active" onclick="switchView('subs')">Accounts &amp; Premium</button>
         <button id="tabNotes" class="seg-btn" onclick="switchView('notes')">Private Vault Notes</button>
       </div>
 
       <div id="subControls" class="inline">
-        <input id="searchBox" type="search" placeholder="Search email or plan..." style="width:210px;margin:0" oninput="renderSubs()">
-        <select id="filterState" style="width:165px;margin:0" onchange="renderSubs()">
-          <option value="all">All Status</option>
-          <option value="active">Active</option>
-          <option value="pending_payment">Pending</option>
+        <input id="searchBox" type="search" placeholder="Search email, username or ID..." style="width:220px;margin:0" oninput="renderSubs()">
+        <select id="filterState" style="width:170px;margin:0" onchange="renderSubs()">
+          <option value="all">All Accounts</option>
+          <option value="active">Active Premium</option>
+          <option value="pending_payment">Pending Payment</option>
+          <option value="free">Free (No Sub)</option>
         </select>
       </div>
     </div>
@@ -473,6 +474,7 @@ const esc = s => String(s || "").replace(/[&<>"']/g, c => ({
 
 let currentUser = null;
 let subs = [];
+let accounts = [];
 let vaultNotes = [];
 
 function isAuthorizedOwner(u) {
@@ -494,6 +496,7 @@ async function signIn() {
 
 async function signOut() {
   subs = [];
+  accounts = [];
   vaultNotes = [];
   await db.auth.signOut();
 }
@@ -508,33 +511,92 @@ function switchView(mode) {
 }
 
 async function refreshAll() {
-  await Promise.all([loadSubs(), loadVaultNotes()]);
+  await Promise.all([loadAccountsAndSubs(), loadVaultNotes()]);
 }
 
-async function loadSubs() {
-  const { data, error } = await db
-    .from("subscriptions")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(500);
+async function loadAccountsAndSubs() {
+  const [subRes, userDataRes] = await Promise.all([
+    db.from("subscriptions").select("*").order("created_at", { ascending: false }).limit(1000),
+    db.from("user_data").select("user_id, data, updated_at").limit(1000)
+  ]);
 
-  if (error) {
-    $("viewSubs").innerHTML = `<p class="muted">Subscriptions error: ${esc(error.message)}</p>`;
+  if (subRes.error) {
+    $("viewSubs").innerHTML = `<p class="muted">Subscriptions error: ${esc(subRes.error.message)}</p>`;
     return;
   }
-  subs = data || [];
+
+  subs = subRes.data || [];
+  const udRows = userDataRes.error ? [] : (userDataRes.data || []);
+
+  const byKey = new Map();
+
+  for (const r of subs) {
+    const key = r.user_id || (r.email || "").trim().toLowerCase() || String(r.id);
+    const existing = byKey.get(key);
+    if (!existing || (existing.status !== "active" && r.status === "active")) {
+      byKey.set(key, {
+        key,
+        sub_id: r.id,
+        user_id: r.user_id || "",
+        email: r.email || "",
+        display_name: "",
+        plan: r.plan_price || r.plan || "$1/month",
+        amount_usd: Number(r.amount_usd) || 0,
+        status: r.status || "pending_payment",
+        created_at: r.created_at || r.updated_at || ""
+      });
+    }
+  }
+
+  for (const u of udRows) {
+    const uid = u.user_id;
+    if (!uid) continue;
+    const d = u.data || {};
+    const profileEmail = (d.email || d.userEmail || d.profile?.email || "").trim();
+    const profileName = (d.username || d.name || d.displayName || d.profile?.username || d.profile?.name || "").trim();
+    const isLocalPro = Boolean(d.isPremium || d.isPro || d.premium || d.plan === "pro" || d.plan === "premium");
+
+    const existing = byKey.get(uid) || (profileEmail ? byKey.get(profileEmail.toLowerCase()) : null);
+    if (existing) {
+      if (!existing.email && profileEmail) existing.email = profileEmail;
+      if (!existing.display_name && profileName) existing.display_name = profileName;
+      if (!existing.user_id) existing.user_id = uid;
+      if (!existing.created_at && u.updated_at) existing.created_at = u.updated_at;
+    } else {
+      byKey.set(uid, {
+        key: uid,
+        sub_id: null,
+        user_id: uid,
+        email: profileEmail,
+        display_name: profileName,
+        plan: isLocalPro ? "Premium" : "Free Account",
+        amount_usd: 0,
+        status: isLocalPro ? "active" : "free",
+        created_at: u.updated_at || ""
+      });
+    }
+  }
+
+  accounts = Array.from(byKey.values()).sort((a, b) => {
+    const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
+    const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
+    return tb - ta;
+  });
+
   updateKPIs();
   renderSubs();
 }
 
 function updateKPIs() {
-  const active = subs.filter(r => r.status === "active");
-  const pending = subs.filter(r => r.status !== "active");
-  const revenue = active.reduce((sum, r) => sum + (Number(r.amount_usd) || 0), 0);
+  const active = accounts.filter(r => r.status === "active");
+  const nonActive = accounts.filter(r => r.status !== "active");
+  const revenue = subs
+    .filter(r => r.status === "active")
+    .reduce((sum, r) => sum + (Number(r.amount_usd) || 0), 0);
 
-  $("kTotal").textContent = String(subs.length);
+  $("kTotal").textContent = String(accounts.length);
   $("kActive").textContent = String(active.length);
-  $("kPending").textContent = String(pending.length);
+  $("kPending").textContent = String(nonActive.length);
   $("kRevenue").textContent = "$" + revenue;
 }
 
@@ -542,40 +604,121 @@ function renderSubs() {
   const q = ($("searchBox")?.value || "").trim().toLowerCase();
   const st = $("filterState")?.value || "all";
 
-  const filtered = subs.filter(r => {
+  const filtered = accounts.filter(r => {
     const matchState = st === "all" || r.status === st;
     const matchQuery = !q ||
       (r.email || "").toLowerCase().includes(q) ||
-      (r.plan_price || r.plan || "").toLowerCase().includes(q);
+      (r.display_name || "").toLowerCase().includes(q) ||
+      (r.user_id || "").toLowerCase().includes(q) ||
+      (r.plan || "").toLowerCase().includes(q);
     return matchState && matchQuery;
   });
 
-  $("viewSubs").innerHTML = filtered.map(r => `
-    <div class="data-row">
-      <div>
-        <b>${esc(r.email || r.user_id)}</b>
-        <div class="muted">${esc(r.plan_price || r.plan || "$1/month")} · ${r.created_at ? new Date(r.created_at).toLocaleString() : ""}</div>
+  $("viewSubs").innerHTML = filtered.map((r, idx) => {
+    const primaryLabel = r.email || r.display_name || r.user_id;
+    const secondaryParts = [];
+    if (r.display_name && r.email) secondaryParts.push(r.display_name);
+    if (r.user_id && (r.email || r.display_name)) secondaryParts.push("ID: " + r.user_id.slice(0, 8) + "…");
+    secondaryParts.push(r.plan || "Free Account");
+    if (r.created_at) secondaryParts.push(new Date(r.created_at).toLocaleString());
+
+    const isActive = r.status === "active";
+
+    return `
+      <div class="data-row">
+        <div>
+          <b>${esc(primaryLabel)}</b>
+          <div class="muted">${esc(secondaryParts.join(" · "))}</div>
+        </div>
+        <div class="inline">
+          <span class="badge">${esc(isActive ? "ACTIVE PREMIUM" : r.status)}</span>
+          <button onclick="activateAccountPremium(${idx})">${isActive ? "Active" : "Activate Premium"}</button>
+          <button class="ghost" onclick="setAccountPending(${idx})">Pending</button>
+        </div>
       </div>
-      <div class="inline">
-        <span class="badge">${esc(r.status || "pending_payment")}</span>
-        <button onclick="setSubState('${esc(r.id)}', 'active')">Activate</button>
-        <button class="ghost" onclick="setSubState('${esc(r.id)}', 'pending_payment')">Pending</button>
-      </div>
-    </div>
-  `).join("") || `<p class="muted">No matching subscription records. (${esc(currentUser?.email || "")})</p>`;
+    `;
+  }).join("") || `<p class="muted">No matching accounts found. (${esc(currentUser?.email || "")})</p>`;
 }
 
-async function setSubState(subId, status) {
+async function activateAccountPremium(idx) {
+  const q = ($("searchBox")?.value || "").trim().toLowerCase();
+  const st = $("filterState")?.value || "all";
+  const filtered = accounts.filter(r => {
+    const matchState = st === "all" || r.status === st;
+    const matchQuery = !q ||
+      (r.email || "").toLowerCase().includes(q) ||
+      (r.display_name || "").toLowerCase().includes(q) ||
+      (r.user_id || "").toLowerCase().includes(q) ||
+      (r.plan || "").toLowerCase().includes(q);
+    return matchState && matchQuery;
+  });
+
+  const acc = filtered[idx];
+  if (!acc) return;
+
+  const now = new Date().toISOString();
+
+  if (acc.sub_id) {
+    const { error } = await db
+      .from("subscriptions")
+      .update({ status: "active", updated_at: now })
+      .eq("id", acc.sub_id);
+
+    if (error) {
+      alert("Activate failed: " + error.message);
+      return;
+    }
+  } else {
+    const payload = {
+      user_id: acc.user_id || null,
+      email: acc.email || null,
+      plan_price: "$1/month",
+      amount_usd: 1,
+      status: "active",
+      created_at: now,
+      updated_at: now
+    };
+    const { error } = await db.from("subscriptions").insert(payload);
+    if (error) {
+      alert("Activate failed: " + error.message);
+      return;
+    }
+  }
+
+  await loadAccountsAndSubs();
+}
+
+async function setAccountPending(idx) {
+  const q = ($("searchBox")?.value || "").trim().toLowerCase();
+  const st = $("filterState")?.value || "all";
+  const filtered = accounts.filter(r => {
+    const matchState = st === "all" || r.status === st;
+    const matchQuery = !q ||
+      (r.email || "").toLowerCase().includes(q) ||
+      (r.display_name || "").toLowerCase().includes(q) ||
+      (r.user_id || "").toLowerCase().includes(q) ||
+      (r.plan || "").toLowerCase().includes(q);
+    return matchState && matchQuery;
+  });
+
+  const acc = filtered[idx];
+  if (!acc) return;
+
+  if (!acc.sub_id) {
+    alert("This account is already on Free (no subscription record yet).");
+    return;
+  }
+
   const { error } = await db
     .from("subscriptions")
-    .update({ status, updated_at: new Date().toISOString() })
-    .eq("id", subId);
+    .update({ status: "pending_payment", updated_at: new Date().toISOString() })
+    .eq("id", acc.sub_id);
 
   if (error) {
     alert("Update failed: " + error.message);
     return;
   }
-  await loadSubs();
+  await loadAccountsAndSubs();
 }
 
 async function loadVaultNotes() {
