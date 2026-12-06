@@ -658,7 +658,7 @@ async function loadAccountsAndSubs() {
         user_id: r.user_id || "",
         email: r.email || "",
         display_name: "",
-        plan: r.plan_price || r.plan || "$1/month",
+        plan: r.plan_price || r.plan || "$3/month",
         amount_usd: Number(r.amount_usd) || 0,
         status: r.status || "pending_payment",
         created_at: r.created_at || r.updated_at || ""
@@ -756,7 +756,7 @@ function renderSubs() {
         </div>
         <div class="inline">
           <span class="badge ${isActive ? "active-badge" : ""}">${esc(isActive ? "ACTIVE PREMIUM" : r.status)}</span>
-          <button onclick="activateAccountPremium(${idx})">${isActive ? "Active" : "Activate Premium"}</button>
+          <button onclick="activateAccountPremium(${idx})">${isActive ? "Active ($3)" : "Activate $3 Premium"}</button>
           <button class="ghost" onclick="setAccountPending(${idx})">Pending</button>
         </div>
       </div>
@@ -785,7 +785,7 @@ async function activateAccountPremium(idx) {
   if (acc.sub_id) {
     const { error } = await db
       .from("subscriptions")
-      .update({ status: "active", updated_at: now })
+      .update({ plan: "$3/month", plan_price: "$3/month", amount_usd: 3, status: "active", updated_at: now })
       .eq("id", acc.sub_id);
 
     if (error) {
@@ -796,8 +796,9 @@ async function activateAccountPremium(idx) {
     const payload = {
       user_id: acc.user_id || null,
       email: acc.email || null,
-      plan_price: "$1/month",
-      amount_usd: 1,
+      plan: "$3/month",
+      plan_price: "$3/month",
+      amount_usd: 3,
       status: "active",
       created_at: now,
       updated_at: now
