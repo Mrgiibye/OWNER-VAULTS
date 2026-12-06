@@ -7,14 +7,16 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
-  --bg: #060607;
-  --surface: rgba(16, 17, 20, 0.78);
-  --surface-elevated: rgba(24, 25, 29, 0.9);
+  --bg: #050506;
+  --surface: rgba(15, 16, 19, 0.84);
+  --surface-elevated: rgba(23, 24, 29, 0.94);
   --line: rgba(255, 255, 255, 0.11);
-  --line-bright: rgba(255, 255, 255, 0.28);
-  --text: #f5f5f7;
-  --muted: #8c8f99;
-  --silver: #d6d8e0;
+  --line-bright: rgba(255, 255, 255, 0.34);
+  --text: #f7f7f8;
+  --muted: #8d909b;
+  --silver: #dcdfe7;
+  --pure: #ffffff;
+  --obsidian: #060608;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --spring: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -37,35 +39,35 @@ body {
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 70% 50% at 15% 5%, rgba(255, 255, 255, 0.08), transparent 60%),
-    radial-gradient(ellipse 65% 55% at 88% 20%, rgba(205, 210, 225, 0.065), transparent 62%),
-    radial-gradient(ellipse 80% 60% at 50% 100%, rgba(255, 255, 255, 0.05), transparent 65%),
-    linear-gradient(180deg, #050506 0%, #0b0c0e 55%, #060607 100%);
+    radial-gradient(ellipse 75% 50% at 15% 4%, rgba(255, 255, 255, 0.095), transparent 60%),
+    radial-gradient(ellipse 65% 55% at 88% 18%, rgba(225, 228, 238, 0.07), transparent 62%),
+    radial-gradient(ellipse 85% 60% at 50% 100%, rgba(255, 255, 255, 0.055), transparent 65%),
+    linear-gradient(180deg, #040405 0%, #0a0b0d 55%, #050506 100%);
 }
 
 .aurora {
   position: absolute;
   border-radius: 50%;
-  filter: blur(88px);
-  opacity: 0.55;
+  filter: blur(92px);
+  opacity: 0.58;
   will-change: transform;
 }
 
 .aurora.a {
-  width: 500px;
-  height: 500px;
-  top: -150px;
-  left: -120px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.14), transparent 70%);
+  width: 520px;
+  height: 520px;
+  top: -160px;
+  left: -130px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.15), transparent 70%);
   animation: floatA 20s var(--ease) infinite alternate;
 }
 
 .aurora.b {
-  width: 560px;
-  height: 560px;
-  top: 22%;
-  right: -180px;
-  background: radial-gradient(circle, rgba(215, 220, 235, 0.1), transparent 70%);
+  width: 580px;
+  height: 580px;
+  top: 20%;
+  right: -190px;
+  background: radial-gradient(circle, rgba(220, 224, 236, 0.11), transparent 70%);
   animation: floatB 24s var(--ease) infinite alternate;
 }
 
@@ -73,11 +75,11 @@ body {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
   background-size: 60px 60px;
-  mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.78) 10%, transparent 78%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.78) 10%, transparent 78%);
+  mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.82) 10%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.82) 10%, transparent 78%);
 }
 
 @keyframes floatA {
@@ -101,14 +103,30 @@ body {
   }
 }
 
+@keyframes valuePulse {
+  0% {
+    transform: translateY(4px) scale(0.96);
+    text-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  }
+  45% {
+    transform: translateY(-2px) scale(1.03);
+    text-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    text-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
 .rise-in { animation: riseIn 0.48s var(--spring) both; }
+.value-bump { animation: valuePulse 0.55s var(--spring) both; }
 
 .wrap {
   position: relative;
   z-index: 1;
   max-width: 1040px;
   margin: 0 auto;
-  padding: 22px 18px 48px;
+  padding: 24px 18px 52px;
 }
 
 .auth-shell {
@@ -120,14 +138,14 @@ body {
 
 .auth-card {
   width: 100%;
-  max-width: 400px;
+  max-width: 404px;
   background: var(--surface);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 24px;
   padding: 36px 28px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   animation: riseIn 0.55s var(--spring) both;
 }
 
@@ -135,27 +153,28 @@ body {
   width: 54px;
   height: 54px;
   border-radius: 15px;
-  background: linear-gradient(145deg, #ffffff, #cfd2dc);
-  color: #070709;
+  background: linear-gradient(155deg, #ffffff 0%, #d4d7e0 100%);
+  color: var(--obsidian);
   font-weight: 900;
   font-size: 16px;
   letter-spacing: -0.5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 30px rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 30px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .auth-card h1 {
   font-size: 22px;
   font-weight: 800;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.35px;
   margin-top: 16px;
+  color: var(--pure);
 }
 
 .tag {
   font-size: 11px;
-  letter-spacing: 1.8px;
+  letter-spacing: 1.9px;
   text-transform: uppercase;
   color: var(--muted);
   margin-top: 4px;
@@ -167,7 +186,7 @@ input, select, textarea {
   margin-top: 10px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: rgba(9, 10, 13, 0.75);
+  background: rgba(8, 9, 12, 0.82);
   color: var(--text);
   font-size: 14px;
   outline: none;
@@ -176,44 +195,42 @@ input, select, textarea {
 
 input:focus, select:focus, textarea:focus {
   border-color: var(--line-bright);
-  background: rgba(15, 16, 20, 0.95);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+  background: rgba(14, 15, 19, 0.96);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
 }
 
 button {
   padding: 11px 16px;
   border-radius: 12px;
-  border: 1px solid transparent;
-  background: linear-gradient(180deg, #ffffff, #e2e4ec);
-  color: #070709;
-  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(180deg, #ffffff 0%, #e4e6ee 100%);
+  color: var(--obsidian);
+  font-weight: 750;
   font-size: 13.5px;
   cursor: pointer;
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   transition: transform 0.22s var(--spring), box-shadow 0.22s var(--ease), background 0.22s var(--ease), border-color 0.22s var(--ease);
 }
 
 button:hover {
   transform: translateY(-1.5px);
-  box-shadow: 0 10px 24px rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, #ffffff 0%, #f1f2f7 100%);
+  box-shadow: 0 12px 28px rgba(255, 255, 255, 0.16);
 }
 
 button:active { transform: translateY(0) scale(0.985); }
-
-button.pro3-btn {
-  background: linear-gradient(180deg, #fde047, #f59e0b);
-  color: #140e02;
-}
 
 button.ghost {
   background: rgba(255, 255, 255, 0.03);
   color: var(--silver);
   border-color: var(--line);
+  box-shadow: none;
 }
 
 button.ghost:hover {
   background: rgba(255, 255, 255, 0.09);
   border-color: var(--line-bright);
-  color: #ffffff;
+  color: var(--pure);
   box-shadow: none;
 }
 
@@ -222,34 +239,34 @@ button.ghost:hover {
   justify-content: space-between;
   align-items: center;
   gap: 14px;
-  padding: 14px 18px;
-  border-radius: 18px;
+  padding: 15px 20px;
+  border-radius: 20px;
   background: var(--surface);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
   border: 1px solid var(--line);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   margin-bottom: 18px;
   flex-wrap: wrap;
 }
 
 .brand-group { display: flex; align-items: center; gap: 12px; }
-.brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.3px; }
+.brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.35px; color: var(--pure); }
 .brand-sub { font-size: 12px; color: var(--muted); }
 
 .lock-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.8px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
   text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
   border: 1px solid var(--line-bright);
-  color: var(--text);
+  color: var(--pure);
 }
 
 .kpi-grid {
@@ -260,14 +277,25 @@ button.ghost:hover {
 }
 
 .kpi {
+  position: relative;
+  overflow: hidden;
   background: var(--surface);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 18px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.09);
   transition: transform 0.28s var(--spring), border-color 0.28s var(--ease), background 0.28s var(--ease);
+}
+
+.kpi::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  opacity: 0.7;
 }
 
 .kpi:hover {
@@ -276,18 +304,42 @@ button.ghost:hover {
   background: var(--surface-elevated);
 }
 
-.kpi-label { font-size: 12px; color: var(--muted); letter-spacing: 0.3px; }
-.kpi-val { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-top: 6px; }
+.kpi-label { font-size: 12px; color: var(--muted); letter-spacing: 0.35px; }
+.kpi-val {
+  font-size: 27px;
+  font-weight: 850;
+  letter-spacing: -0.6px;
+  margin-top: 6px;
+  color: var(--pure);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-bar {
+  margin-top: 12px;
+  height: 2px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.kpi-bar > span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.45), #ffffff);
+  transition: width 0.75s var(--spring);
+}
 
 .panel {
   background: var(--surface);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 20px;
+  border-radius: 20px;
+  padding: 22px;
   margin-bottom: 16px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .toolbar {
@@ -296,14 +348,16 @@ button.ghost:hover {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .seg-tabs {
   display: inline-flex;
   padding: 4px;
-  border-radius: 12px;
-  background: rgba(9, 10, 13, 0.8);
+  border-radius: 13px;
+  background: rgba(7, 8, 10, 0.88);
   border: 1px solid var(--line);
   gap: 4px;
 }
@@ -312,6 +366,7 @@ button.ghost:hover {
   padding: 7px 14px;
   border-radius: 9px;
   background: transparent;
+  border-color: transparent;
   color: var(--muted);
   font-size: 12.5px;
   font-weight: 700;
@@ -320,8 +375,8 @@ button.ghost:hover {
 }
 
 .seg-btn.active {
-  background: #ffffff;
-  color: #070709;
+  background: var(--pure);
+  color: var(--obsidian);
 }
 
 .rows { display: flex; flex-direction: column; gap: 10px; }
@@ -331,31 +386,37 @@ button.ghost:hover {
   justify-content: space-between;
   align-items: center;
   gap: 14px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: rgba(12, 13, 16, 0.72);
+  padding: 15px 17px;
+  border-radius: 15px;
+  background: rgba(11, 12, 15, 0.78);
   border: 1px solid var(--line);
   flex-wrap: wrap;
-  animation: riseIn 0.35s var(--spring) both;
+  animation: riseIn 0.36s var(--spring) both;
   transition: border-color 0.22s var(--ease), background 0.22s var(--ease), transform 0.22s var(--ease);
 }
 
 .data-row:hover {
   border-color: var(--line-bright);
-  background: rgba(22, 24, 29, 0.85);
+  background: rgba(21, 23, 28, 0.9);
   transform: translateY(-1px);
 }
 
 .badge {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.75px;
   text-transform: uppercase;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--line-bright);
-  color: var(--text);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line);
+  color: var(--silver);
+}
+
+.badge.active-badge {
+  background: var(--pure);
+  border-color: var(--pure);
+  color: var(--obsidian);
 }
 
 .muted { color: var(--muted); font-size: 12.5px; }
@@ -390,7 +451,7 @@ button.ghost:hover {
   <div class="auth-card">
     <div class="crest">MG</div>
     <h1>OWNER VAULT</h1>
-    <div class="tag">Private Single-Account Access</div>
+    <div class="tag">Monochrome Private Access</div>
 
     <input id="email" type="email" placeholder="Owner Email" autocomplete="email">
     <input id="password" type="password" placeholder="Password" autocomplete="current-password">
@@ -402,15 +463,15 @@ button.ghost:hover {
 <div id="vaultApp" class="wrap hidden rise-in">
   <header class="topbar">
     <div class="brand-group">
-      <div class="crest" style="width:40px;height:40px;border-radius:12px;font-size:13px">MG</div>
+      <div class="crest" style="width:42px;height:42px;border-radius:13px;font-size:13px">MG</div>
       <div>
-        <div class="brand-title">MR.GIIBYE · DATA VAULT</div>
+        <div class="brand-title">MR.GIIBYE · OWNER VAULT</div>
         <div id="sessionIdentity" class="brand-sub"></div>
       </div>
     </div>
 
     <div class="inline">
-      <span class="lock-chip">Owner Only</span>
+      <span class="lock-chip">Owner Vault</span>
       <button class="ghost" onclick="refreshAll()">Sync Data</button>
       <button class="ghost" onclick="signOut()">Lock</button>
     </div>
@@ -420,18 +481,22 @@ button.ghost:hover {
     <div class="kpi">
       <div class="kpi-label">Registered Accounts</div>
       <div class="kpi-val" id="kTotal">0</div>
+      <div class="kpi-bar"><span id="barTotal"></span></div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Active Premium</div>
       <div class="kpi-val" id="kActive">0</div>
+      <div class="kpi-bar"><span id="barActive"></span></div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Pending / Free</div>
       <div class="kpi-val" id="kPending">0</div>
+      <div class="kpi-bar"><span id="barPending"></span></div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Est. Monthly ($)</div>
       <div class="kpi-val" id="kRevenue">$0</div>
+      <div class="kpi-bar"><span id="barRevenue"></span></div>
     </div>
   </section>
 
@@ -482,6 +547,53 @@ let subs = [];
 let accounts = [];
 let vaultNotes = [];
 
+const animatedValueState = new Map();
+
+function animateValue(elementId, targetNumber, options = {}) {
+  const el = $(elementId);
+  if (!el) return;
+
+  const prefix = options.prefix || "";
+  const suffix = options.suffix || "";
+  const duration = options.duration || 680;
+  const endVal = Number(targetNumber) || 0;
+  const startVal = animatedValueState.has(elementId) ? animatedValueState.get(elementId) : 0;
+
+  animatedValueState.set(elementId, endVal);
+
+  el.classList.remove("value-bump");
+  void el.offsetWidth;
+  el.classList.add("value-bump");
+
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches || startVal === endVal) {
+    el.textContent = `${prefix}${endVal}${suffix}`;
+    return;
+  }
+
+  const startTime = performance.now();
+
+  function step(now) {
+    const progress = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.round(startVal + (endVal - startVal) * eased);
+    el.textContent = `${prefix}${current}${suffix}`;
+    if (progress < 1) {
+      requestAnimationFrame(step);
+    } else {
+      el.textContent = `${prefix}${endVal}${suffix}`;
+    }
+  }
+
+  requestAnimationFrame(step);
+}
+
+function setBarWidth(barId, pct) {
+  const bar = $(barId);
+  if (!bar) return;
+  const clamped = Math.max(4, Math.min(100, Number(pct) || 0));
+  bar.style.width = `${clamped}%`;
+}
+
 function isAuthorizedOwner(u) {
   if (!u?.email) return false;
   return u.email.trim().toLowerCase() === OWNER_EMAIL.trim().toLowerCase();
@@ -503,6 +615,7 @@ async function signOut() {
   subs = [];
   accounts = [];
   vaultNotes = [];
+  animatedValueState.clear();
   await db.auth.signOut();
 }
 
@@ -593,23 +706,29 @@ async function loadAccountsAndSubs() {
 }
 
 function updateKPIs() {
+  const totalCount = accounts.length;
   const active = accounts.filter(r => r.status === "active");
   const nonActive = accounts.filter(r => r.status !== "active");
   const revenue = subs
     .filter(r => r.status === "active")
     .reduce((sum, r) => sum + (Number(r.amount_usd) || 0), 0);
 
-  $("kTotal").textContent = String(accounts.length);
-  $("kActive").textContent = String(active.length);
-  $("kPending").textContent = String(nonActive.length);
-  $("kRevenue").textContent = "$" + revenue;
+  animateValue("kTotal", totalCount);
+  animateValue("kActive", active.length);
+  animateValue("kPending", nonActive.length);
+  animateValue("kRevenue", revenue, { prefix: "$" });
+
+  setBarWidth("barTotal", totalCount > 0 ? 100 : 0);
+  setBarWidth("barActive", totalCount > 0 ? (active.length / totalCount) * 100 : 0);
+  setBarWidth("barPending", totalCount > 0 ? (nonActive.length / totalCount) * 100 : 0);
+  setBarWidth("barRevenue", Math.min(100, revenue * 4));
 }
 
-function getFilteredAccounts() {
+function renderSubs() {
   const q = ($("searchBox")?.value || "").trim().toLowerCase();
   const st = $("filterState")?.value || "all";
 
-  return accounts.filter(r => {
+  const filtered = accounts.filter(r => {
     const matchState = st === "all" || r.status === st;
     const matchQuery = !q ||
       (r.email || "").toLowerCase().includes(q) ||
@@ -618,10 +737,6 @@ function getFilteredAccounts() {
       (r.plan || "").toLowerCase().includes(q);
     return matchState && matchQuery;
   });
-}
-
-function renderSubs() {
-  const filtered = getFilteredAccounts();
 
   $("viewSubs").innerHTML = filtered.map((r, idx) => {
     const primaryLabel = r.email || r.display_name || r.user_id;
@@ -629,21 +744,18 @@ function renderSubs() {
     if (r.display_name && r.email) secondaryParts.push(r.display_name);
     if (r.user_id && (r.email || r.display_name)) secondaryParts.push("ID: " + r.user_id.slice(0, 8) + "…");
     secondaryParts.push(r.plan || "Free Account");
-    if (r.amount_usd) secondaryParts.push("$" + r.amount_usd + "/mo");
     if (r.created_at) secondaryParts.push(new Date(r.created_at).toLocaleString());
 
     const isActive = r.status === "active";
-    const is3DollarActive = isActive && (Number(r.amount_usd) >= 3 || String(r.plan || "").includes("3"));
 
     return `
-      <div class="data-row">
+      <div class="data-row" style="animation-delay:${Math.min(idx * 35, 280)}ms">
         <div>
           <b>${esc(primaryLabel)}</b>
           <div class="muted">${esc(secondaryParts.join(" · "))}</div>
         </div>
         <div class="inline">
-          <span class="badge">${esc(isActive ? "ACTIVE PREMIUM" : r.status)}</span>
-          <button class="pro3-btn" onclick="activateThreeDollarPremium(${idx})">${is3DollarActive ? "$3 Premium Active" : "Activate $3 Premium"}</button>
+          <span class="badge ${isActive ? "active-badge" : ""}">${esc(isActive ? "ACTIVE PREMIUM" : r.status)}</span>
           <button onclick="activateAccountPremium(${idx})">${isActive ? "Active" : "Activate Premium"}</button>
           <button class="ghost" onclick="setAccountPending(${idx})">Pending</button>
         </div>
@@ -652,48 +764,20 @@ function renderSubs() {
   }).join("") || `<p class="muted">No matching accounts found. (${esc(currentUser?.email || "")})</p>`;
 }
 
-async function activateThreeDollarPremium(idx) {
-  const acc = getFilteredAccounts()[idx];
-  if (!acc) return;
-
-  const now = new Date().toISOString();
-  const pro3Fields = {
-    plan: "$3/month",
-    plan_price: "$3/month",
-    amount_usd: 3,
-    status: "active",
-    updated_at: now
-  };
-
-  if (acc.sub_id) {
-    const { error } = await db
-      .from("subscriptions")
-      .update(pro3Fields)
-      .eq("id", acc.sub_id);
-
-    if (error) {
-      alert("Activate $3 Premium failed: " + error.message);
-      return;
-    }
-  } else {
-    const payload = {
-      user_id: acc.user_id || null,
-      email: acc.email || null,
-      ...pro3Fields,
-      created_at: now
-    };
-    const { error } = await db.from("subscriptions").insert(payload);
-    if (error) {
-      alert("Activate $3 Premium failed: " + error.message);
-      return;
-    }
-  }
-
-  await loadAccountsAndSubs();
-}
-
 async function activateAccountPremium(idx) {
-  const acc = getFilteredAccounts()[idx];
+  const q = ($("searchBox")?.value || "").trim().toLowerCase();
+  const st = $("filterState")?.value || "all";
+  const filtered = accounts.filter(r => {
+    const matchState = st === "all" || r.status === st;
+    const matchQuery = !q ||
+      (r.email || "").toLowerCase().includes(q) ||
+      (r.display_name || "").toLowerCase().includes(q) ||
+      (r.user_id || "").toLowerCase().includes(q) ||
+      (r.plan || "").toLowerCase().includes(q);
+    return matchState && matchQuery;
+  });
+
+  const acc = filtered[idx];
   if (!acc) return;
 
   const now = new Date().toISOString();
@@ -712,7 +796,6 @@ async function activateAccountPremium(idx) {
     const payload = {
       user_id: acc.user_id || null,
       email: acc.email || null,
-      plan: "$1/month",
       plan_price: "$1/month",
       amount_usd: 1,
       status: "active",
@@ -730,7 +813,19 @@ async function activateAccountPremium(idx) {
 }
 
 async function setAccountPending(idx) {
-  const acc = getFilteredAccounts()[idx];
+  const q = ($("searchBox")?.value || "").trim().toLowerCase();
+  const st = $("filterState")?.value || "all";
+  const filtered = accounts.filter(r => {
+    const matchState = st === "all" || r.status === st;
+    const matchQuery = !q ||
+      (r.email || "").toLowerCase().includes(q) ||
+      (r.display_name || "").toLowerCase().includes(q) ||
+      (r.user_id || "").toLowerCase().includes(q) ||
+      (r.plan || "").toLowerCase().includes(q);
+    return matchState && matchQuery;
+  });
+
+  const acc = filtered[idx];
   if (!acc) return;
 
   if (!acc.sub_id) {
@@ -758,12 +853,31 @@ async function loadVaultNotes() {
     .eq("user_id", currentUser.id)
     .maybeSingle();
 
-  if (!error && data?.data?.owner_notes) {
+  if (!error && Array.isArray(data?.data?.owner_notes)) {
     vaultNotes = data.data.owner_notes;
   } else {
     vaultNotes = [];
   }
   renderVaultNotes();
+}
+
+async function persistVaultNotes() {
+  const { data: existing } = await db
+    .from("user_data")
+    .select("data")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+
+  const merged = { ...(existing?.data || {}), owner_notes: vaultNotes };
+  const { error } = await db
+    .from("user_data")
+    .upsert({ user_id: currentUser.id, data: merged, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+
+  if (error) {
+    alert("Save failed: " + error.message);
+    return false;
+  }
+  return true;
 }
 
 async function addVaultNote() {
@@ -779,35 +893,30 @@ async function addVaultNote() {
     created_at: new Date().toISOString()
   });
 
-  const { data: existing } = await db
-    .from("user_data")
-    .select("data")
-    .eq("user_id", currentUser.id)
-    .maybeSingle();
-
-  const merged = { ...(existing?.data || {}), owner_notes: vaultNotes };
-  const { error } = await db
-    .from("user_data")
-    .upsert({ user_id: currentUser.id, data: merged, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-
-  if (error) {
-    alert("Save failed: " + error.message);
-    return;
-  }
+  const ok = await persistVaultNotes();
+  if (!ok) return;
 
   $("noteTitle").value = "";
   $("noteBody").value = "";
   renderVaultNotes();
 }
 
+async function deleteVaultNote(noteId) {
+  if (!currentUser) return;
+  vaultNotes = vaultNotes.filter(n => n.id !== noteId);
+  const ok = await persistVaultNotes();
+  if (ok) renderVaultNotes();
+}
+
 function renderVaultNotes() {
-  $("notesList").innerHTML = vaultNotes.map(n => `
-    <div class="data-row">
+  $("notesList").innerHTML = vaultNotes.map((n, idx) => `
+    <div class="data-row" style="animation-delay:${Math.min(idx * 35, 240)}ms">
       <div>
         <b>${esc(n.title)}</b>
         <div class="muted">${esc(n.body)}</div>
         <div class="muted" style="margin-top:4px">${new Date(n.created_at).toLocaleString()}</div>
       </div>
+      <button class="ghost" onclick="deleteVaultNote('${esc(n.id)}')">Delete</button>
     </div>
   `).join("") || `<p class="muted">No private notes saved yet.</p>`;
 }
