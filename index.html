@@ -200,13 +200,13 @@ input:focus, select:focus, textarea:focus {
 }
 
 button {
-  padding: 11px 16px;
+  padding: 10px 14px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.85);
   background: linear-gradient(180deg, #ffffff 0%, #e4e6ee 100%);
   color: var(--obsidian);
   font-weight: 750;
-  font-size: 13.5px;
+  font-size: 13px;
   cursor: pointer;
   box-shadow: 0 6px 20px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   transition: transform 0.22s var(--spring), box-shadow 0.22s var(--ease), background 0.22s var(--ease), border-color 0.22s var(--ease);
@@ -658,7 +658,7 @@ async function loadAccountsAndSubs() {
         user_id: r.user_id || "",
         email: r.email || "",
         display_name: "",
-        plan: r.plan_price || r.plan || "$3/month",
+        plan: r.plan_price || r.plan || "$1/month",
         amount_usd: Number(r.amount_usd) || 0,
         status: r.status || "pending_payment",
         created_at: r.created_at || r.updated_at || ""
@@ -724,11 +724,11 @@ function updateKPIs() {
   setBarWidth("barRevenue", Math.min(100, revenue * 4));
 }
 
-function renderSubs() {
+function getFilteredAccounts() {
   const q = ($("searchBox")?.value || "").trim().toLowerCase();
   const st = $("filterState")?.value || "all";
 
-  const filtered = accounts.filter(r => {
+  return accounts.filter(r => {
     const matchState = st === "all" || r.status === st;
     const matchQuery = !q ||
       (r.email || "").toLowerCase().includes(q) ||
@@ -737,6 +737,10 @@ function renderSubs() {
       (r.plan || "").toLowerCase().includes(q);
     return matchState && matchQuery;
   });
+}
+
+function renderSubs() {
+  const filtered = getFilteredAccounts();
 
   $("viewSubs").innerHTML = filtered.map((r, idx) => {
     const primaryLabel = r.email || r.display_name || r.user_id;
@@ -756,7 +760,8 @@ function renderSubs() {
         </div>
         <div class="inline">
           <span class="badge ${isActive ? "active-badge" : ""}">${esc(isActive ? "ACTIVE PREMIUM" : r.status)}</span>
-          <button onclick="activateAccountPremium(${idx})">${isActive ? "Active ($3)" : "Activate $3 Premium"}</button>
+          <button onclick="activateAccountTier(${idx}, 1)">Activate $1</button>
+          <button onclick="activateAccountTier(${idx}, 3)">Activate $3</button>
           <button class="ghost" onclick="setAccountPending(${idx})">Pending</button>
         </div>
       </div>
@@ -764,28 +769,19 @@ function renderSubs() {
   }).join("") || `<p class="muted">No matching accounts found. (${esc(currentUser?.email || "")})</p>`;
 }
 
-async function activateAccountPremium(idx) {
-  const q = ($("searchBox")?.value || "").trim().toLowerCase();
-  const st = $("filterState")?.value || "all";
-  const filtered = accounts.filter(r => {
-    const matchState = st === "all" || r.status === st;
-    const matchQuery = !q ||
-      (r.email || "").toLowerCase().includes(q) ||
-      (r.display_name || "").toLowerCase().includes(q) ||
-      (r.user_id || "").toLowerCase().includes(q) ||
-      (r.plan || "").toLowerCase().includes(q);
-    return matchState && matchQuery;
-  });
-
+async function activateAccountTier(idx, tierUsd) {
+  const filtered = getFilteredAccounts();
   const acc = filtered[idx];
   if (!acc) return;
 
+  const usd = Number(tierUsd) === 3 ? 3 : 1;
+  const planLabel = usd === 3 ? "$3/month" : "$1/month";
   const now = new Date().toISOString();
 
   if (acc.sub_id) {
     const { error } = await db
       .from("subscriptions")
-      .update({ plan: "$3/month", plan_price: "$3/month", amount_usd: 3, status: "active", updated_at: now })
+      .update({ plan: planLabel, plan_price: planLabel, amount_usd: usd, status: "active", updated_at: now })
       .eq("id", acc.sub_id);
 
     if (error) {
@@ -796,9 +792,9 @@ async function activateAccountPremium(idx) {
     const payload = {
       user_id: acc.user_id || null,
       email: acc.email || null,
-      plan: "$3/month",
-      plan_price: "$3/month",
-      amount_usd: 3,
+      plan: planLabel,
+      plan_price: planLabel,
+      amount_usd: usd,
       status: "active",
       created_at: now,
       updated_at: now
@@ -814,18 +810,7 @@ async function activateAccountPremium(idx) {
 }
 
 async function setAccountPending(idx) {
-  const q = ($("searchBox")?.value || "").trim().toLowerCase();
-  const st = $("filterState")?.value || "all";
-  const filtered = accounts.filter(r => {
-    const matchState = st === "all" || r.status === st;
-    const matchQuery = !q ||
-      (r.email || "").toLowerCase().includes(q) ||
-      (r.display_name || "").toLowerCase().includes(q) ||
-      (r.user_id || "").toLowerCase().includes(q) ||
-      (r.plan || "").toLowerCase().includes(q);
-    return matchState && matchQuery;
-  });
-
+  const filtered = getFilteredAccounts();
   const acc = filtered[idx];
   if (!acc) return;
 
