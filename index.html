@@ -3,112 +3,427 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Owner Vault · Admin Console</title>
+<title>Owner Vault · Monochrome Luxury Console</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
-    --bg: #070b14;
-    --panel: #0e1626;
-    --panel-2: #131f35;
-    --line: rgba(255,255,255,.09);
-    --text: #eef3ff;
-    --muted: #8fa1c2;
-    --accent: #f5b942;
-    --accent-2: #38bdf8;
-    --ok: #22c55e;
-    --warn: #f59e0b;
-    --bad: #ef4444;
+    --bg: #08080a;
+    --bg-2: #111114;
+    --panel: rgba(18, 18, 22, 0.84);
+    --panel-solid: #141418;
+    --panel-elev: #1c1c22;
+    --line: rgba(255, 255, 255, 0.11);
+    --line-strong: rgba(255, 255, 255, 0.24);
+    --text: #f6f6f8;
+    --text-soft: #d2d2d8;
+    --muted: #8c8c96;
+    --white: #ffffff;
+    --black: #09090b;
+    --silver: #e4e4e7;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  * { box-sizing: border-box; }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  @keyframes ambientDrift {
+    0% {
+      transform: translate3d(-2%, -2%, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(2%, 1.5%, 0) scale(1.04);
+    }
+    100% {
+      transform: translate3d(-2%, -2%, 0) scale(1);
+    }
+  }
+
+  @keyframes cardEnter {
+    0% {
+      opacity: 0;
+      transform: translateY(14px) scale(0.988);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes shimmerLine {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(220%);
+    }
+  }
+
   body {
     margin: 0;
-    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    background: radial-gradient(circle at 15% 0%, #16233d 0%, var(--bg) 55%);
-    color: var(--text);
     min-height: 100vh;
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    position: relative;
   }
-  .hidden { display: none !important; }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+
+  /* Nền trắng đen sang trọng có chuyển động nhẹ mượt mà */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -14%;
+    z-index: -2;
+    background:
+      radial-gradient(circle at 18% 14%, rgba(255, 255, 255, 0.11) 0%, transparent 42%),
+      radial-gradient(circle at 82% 22%, rgba(212, 212, 216, 0.08) 0%, transparent 46%),
+      radial-gradient(circle at 50% 88%, rgba(255, 255, 255, 0.06) 0%, transparent 52%),
+      linear-gradient(180deg, #0b0b0d 0%, #070709 55%, #0c0c0f 100%);
+    animation: ambientDrift 18s var(--ease) infinite;
+    pointer-events: none;
+  }
+
+  /* Lưới mảnh tinh tế kiểu editorial luxury */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse at center, black 35%, transparent 88%);
+    pointer-events: none;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 20px 72px;
+    animation: cardEnter 0.55s var(--ease) both;
+  }
+
   .card {
-    background: rgba(14, 22, 38, .92);
+    position: relative;
+    overflow: hidden;
+    background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 20px;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    border-radius: 20px;
+    padding: 22px;
+    backdrop-filter: blur(18px) saturate(120%);
+    -webkit-backdrop-filter: blur(18px) saturate(120%);
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    transition: border-color 0.35s var(--ease), transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
   }
-  h1, h2, h3 { margin: 0 0 10px; letter-spacing: -.02em; }
-  .muted { color: var(--muted); font-size: 13px; }
-  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-  .between { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 45%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    opacity: 0;
+    transition: opacity 0.4s var(--ease);
+    pointer-events: none;
+  }
+
+  .card:hover {
+    border-color: var(--line-strong);
+    box-shadow:
+      0 28px 70px rgba(0, 0, 0, 0.68),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  .card:hover::before {
+    opacity: 1;
+    animation: shimmerLine 1.4s var(--ease);
+  }
+
+  h1, h2, h3 {
+    margin: 0 0 10px;
+    letter-spacing: -0.03em;
+    color: var(--white);
+    font-weight: 700;
+  }
+
+  .muted {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .between {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
   input, select, textarea, button {
     font: inherit;
-    border-radius: 10px;
+    border-radius: 12px;
     border: 1px solid var(--line);
-    background: var(--panel-2);
+    background: rgba(255, 255, 255, 0.04);
     color: var(--text);
-    padding: 10px 12px;
+    padding: 11px 14px;
+    transition: all 0.25s var(--ease);
   }
-  input, select, textarea { width: 100%; }
-  textarea { min-height: 84px; resize: vertical; }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, 0.48);
+    background: rgba(255, 255, 255, 0.075);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+  }
+
+  select option {
+    background: #141418;
+    color: #f6f6f8;
+  }
+
+  input, select, textarea {
+    width: 100%;
+  }
+
+  textarea {
+    min-height: 88px;
+    resize: vertical;
+  }
+
   button {
     cursor: pointer;
-    background: linear-gradient(135deg, var(--accent), #e09f1f);
-    color: #111;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #ffffff 0%, #dcdce2 100%);
+    color: var(--black);
     font-weight: 700;
-    border: none;
-    transition: transform .12s ease, opacity .12s ease;
+    letter-spacing: -0.01em;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 6px 20px rgba(255, 255, 255, 0.12);
   }
-  button:hover { transform: translateY(-1px); }
+
+  button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.55) 50%, transparent 75%);
+    transform: translateX(-120%);
+    transition: transform 0.65s var(--ease);
+    pointer-events: none;
+  }
+
+  button:hover {
+    transform: translateY(-1.5px);
+    box-shadow: 0 10px 26px rgba(255, 255, 255, 0.18);
+  }
+
+  button:hover::after {
+    transform: translateX(120%);
+  }
+
+  button:active {
+    transform: translateY(0) scale(0.985);
+  }
+
   button.ghost {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.03);
     color: var(--text);
     border: 1px solid var(--line);
     font-weight: 600;
+    box-shadow: none;
   }
-  button.warn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111; }
-  button.bad { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
-  button.ok { background: linear-gradient(135deg, #22c55e, #15803d); color: #07130b; }
-  .login-box { max-width: 430px; margin: 9vh auto; }
-  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 18px 0; }
-  .kpi .num { font-size: 28px; font-weight: 800; margin-top: 6px; }
-  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 14px; }
-  .tab { background: var(--panel); color: var(--muted); border: 1px solid var(--line); }
-  .tab.active { background: var(--accent); color: #111; border-color: transparent; }
-  .list { display: grid; gap: 10px; }
-  .item {
-    background: var(--panel-2);
+
+  button.ghost:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: var(--line-strong);
+    box-shadow: none;
+  }
+
+  button.subtle-solid {
+    background: #24242b;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: none;
+  }
+
+  button.subtle-solid:hover {
+    background: #30303a;
+    border-color: rgba(255, 255, 255, 0.42);
+  }
+
+  button.bad {
+    background: #1a1a1f;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: none;
+  }
+
+  button.bad:hover {
+    background: #ffffff;
+    color: #09090b;
+  }
+
+  .login-box {
+    max-width: 440px;
+    margin: 8vh auto;
+    padding: 28px;
+    animation: cardEnter 0.65s var(--ease) both;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+
+  .kpi .num {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    margin-top: 8px;
+    color: var(--white);
+    transition: transform 0.3s var(--ease);
+  }
+
+  .kpi:hover .num {
+    transform: translateX(2px);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .tab {
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--muted);
     border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 14px;
+    box-shadow: none;
   }
-  .badge {
-    display: inline-block;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    background: rgba(56,189,248,.14);
-    color: var(--accent-2);
-    border: 1px solid rgba(56,189,248,.3);
+
+  .tab:hover {
+    color: var(--white);
+    border-color: var(--line-strong);
+    box-shadow: none;
   }
-  .badge.ok { background: rgba(34,197,94,.15); color: #4ade80; border-color: rgba(34,197,94,.35); }
-  .badge.bad { background: rgba(239,68,68,.15); color: #f87171; border-color: rgba(239,68,68,.35); }
-  .badge.warn { background: rgba(245,158,11,.15); color: #fbbf24; border-color: rgba(245,158,11,.35); }
-  .err { color: #f87171; font-size: 13px; margin-top: 8px; min-height: 18px; }
-  .msg-body { white-space: pre-wrap; margin: 8px 0; line-height: 1.45; }
+
+  .tab.active {
+    background: #ffffff;
+    color: #09090b;
+    border-color: #ffffff;
+    box-shadow: 0 8px 24px rgba(255, 255, 255, 0.16);
+  }
+
+  .list {
+    display: grid;
+    gap: 11px;
+  }
+
+  .item, .data-row {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    transition: transform 0.28s var(--ease), border-color 0.28s var(--ease), background 0.28s var(--ease);
+    animation: cardEnter 0.4s var(--ease) both;
+  }
+
+  .item:hover, .data-row:hover {
+    transform: translateY(-2px);
+    border-color: var(--line-strong);
+    background: rgba(255, 255, 255, 0.045);
+  }
+
   .data-row {
     display: flex;
     justify-content: space-between;
     gap: 12px;
     align-items: center;
     flex-wrap: wrap;
-    padding: 12px;
-    border-radius: 12px;
-    background: var(--panel-2);
-    border: 1px solid var(--line);
   }
-  .inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--white);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .badge.ok {
+    background: #ffffff;
+    color: #09090b;
+    border-color: #ffffff;
+  }
+
+  .badge.warn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #f4f4f5;
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  .err {
+    color: #f4f4f5;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    margin-top: 10px;
+  }
+
+  .err:empty {
+    display: none;
+  }
+
+  .msg-body {
+    white-space: pre-wrap;
+    margin: 8px 0;
+    line-height: 1.5;
+    color: var(--text-soft);
+  }
+
+  .inline {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -116,18 +431,22 @@
 <div id="loginScreen" class="wrap">
   <div class="card login-box">
     <span class="badge">RESTRICTED · OWNER ONLY</span>
-    <h1 style="margin-top:10px;">Owner Vault</h1>
+    <h1 style="margin-top:12px;">Owner Vault</h1>
     <p class="muted">Sign in with your authorized owner account to manage subscriptions, reports, and live community chat.</p>
-    <form id="loginForm" style="display:grid; gap:12px; margin-top:16px;">
+    <form id="loginForm" style="display:grid; gap:13px; margin-top:18px;">
       <div>
-        <label class="muted">Owner Email</label>
-        <input id="email" type="email" autocomplete="username" placeholder="thanhxuan1963ct@gmail.com" required />
+        <label class="muted" style="display:block; margin-bottom:6px;">Owner Email</label>
+        <input id="email" type="email" autocomplete="username" value="thanhxuan1963ct@gmail.com" placeholder="thanhxuan1963ct@gmail.com" required />
       </div>
       <div>
-        <label class="muted">Password</label>
+        <label class="muted" style="display:block; margin-bottom:6px;">Password</label>
         <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
       </div>
-      <button type="submit">Unlock Owner Console</button>
+      <button type="submit" id="loginSubmitBtn">Unlock Owner Console</button>
+      <div class="row" style="gap:8px; margin-top:2px;">
+        <button type="button" class="ghost" id="testConnBtn" style="flex:1; padding:9px 12px; font-size:12.5px;">Test Supabase Connection</button>
+        <button type="button" class="subtle-solid" id="offlineFallbackBtn" style="flex:1; padding:9px 12px; font-size:12.5px;">Offline Vault Mode</button>
+      </div>
       <div id="loginError" class="err"></div>
     </form>
   </div>
@@ -137,10 +456,10 @@
   <div class="card between">
     <div>
       <div class="inline">
-        <span class="badge ok">OWNER SESSION ACTIVE</span>
+        <span class="badge ok" id="sessionModeBadge">OWNER SESSION ACTIVE</span>
         <span id="ownerEmailBadge" class="muted"></span>
       </div>
-      <h1 style="margin-top:8px;">Owner Vault Console</h1>
+      <h1 style="margin-top:10px;">Owner Vault Console</h1>
     </div>
     <div class="inline">
       <button class="ghost" id="refreshBtn">Refresh All</button>
@@ -199,7 +518,7 @@
     <form id="ownerMsgForm" style="display:grid; gap:10px; margin-bottom:16px;">
       <textarea id="ownerMsgInput" placeholder="Post an official announcement or reply as Owner..."></textarea>
       <div class="between">
-        <span class="muted">Posted directly to <code>chat_messages</code></span>
+        <span class="muted">Posted to <code>chat_messages</code></span>
         <button type="submit">Send Owner Message</button>
       </div>
     </form>
@@ -211,10 +530,12 @@
 const SUPABASE_URL = "https://pnszzqhpdrsqjhgwppbp.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBuc3p6cWhwZHJzcWpoZ3dwcGJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIzOTc4MzQsImV4cCI6MjA4Nzk3MzgzNH0.V2q905pD0Q4U0W706-M21X3f_19702z52o2mS_50k6s";
 const OWNER_EMAILS = ["thanhxuan1963ct@gmail.com"];
+const LOCAL_VAULT_KEY = "owner_vault_local_cache_v1";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let currentUser = null;
+let isOfflineMode = false;
 let accounts = [];
 let subs = [];
 let reports = [];
@@ -231,14 +552,50 @@ function isOwner(user) {
   return Boolean(email && OWNER_EMAILS.includes(email));
 }
 
-async function showOwnerApp(user) {
-  if (!isOwner(user)) {
+function saveLocalCache() {
+  try {
+    localStorage.setItem(LOCAL_VAULT_KEY, JSON.stringify({
+      accounts, subs, reports, chats, savedAt: new Date().toISOString()
+    }));
+  } catch (_) {}
+}
+
+function loadLocalCache() {
+  try {
+    const raw = localStorage.getItem(LOCAL_VAULT_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (_) {
+    return null;
+  }
+}
+
+async function checkSupabaseReachable() {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
+      method: "GET",
+      headers: { apikey: SUPABASE_ANON_KEY },
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    return { ok: res.ok, status: res.status };
+  } catch (err) {
+    return { ok: false, error: err?.message || "Failed to fetch" };
+  }
+}
+
+async function showOwnerApp(user, offline = false) {
+  isOfflineMode = offline;
+  if (!offline && !isOwner(user)) {
     await db.auth.signOut();
     $("loginError").textContent = "Access denied: this account is not on the owner allowlist.";
     return;
   }
   currentUser = user;
   $("ownerEmailBadge").textContent = user.email;
+  $("sessionModeBadge").textContent = offline ? "OFFLINE VAULT MODE" : "OWNER SESSION ACTIVE";
   $("loginScreen").classList.add("hidden");
   $("appScreen").classList.remove("hidden");
   await refreshAll();
@@ -246,26 +603,67 @@ async function showOwnerApp(user) {
 
 function showLogin(msg = "") {
   currentUser = null;
+  isOfflineMode = false;
   $("appScreen").classList.add("hidden");
   $("loginScreen").classList.remove("hidden");
   $("loginError").textContent = msg;
 }
 
-$("loginForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  $("loginError").textContent = "Signing in...";
-  const email = $("email").value.trim();
-  const password = $("password").value;
-  const { data, error } = await db.auth.signInWithPassword({ email, password });
-  if (error) {
-    $("loginError").textContent = error.message;
+$("testConnBtn").addEventListener("click", async () => {
+  $("loginError").textContent = "Testing connection to Supabase...";
+  const diag = await checkSupabaseReachable();
+  if (diag.ok) {
+    $("loginError").textContent = `Connected to Supabase (${diag.status}). You can sign in now.`;
+  } else {
+    $("loginError").textContent =
+      `Cannot reach Supabase (${diag.error}). Check internet/DNS/VPN/AdGuard or check if project pnszzqhpdrsqjhgwppbp is paused on Supabase Dashboard, or click "Offline Vault Mode".`;
+  }
+});
+
+$("offlineFallbackBtn").addEventListener("click", async () => {
+  const emailVal = ($("email").value || OWNER_EMAILS[0]).trim().toLowerCase();
+  if (!OWNER_EMAILS.includes(emailVal)) {
+    $("loginError").textContent = "Only authorized owner email can enter Offline Vault Mode.";
     return;
   }
-  await showOwnerApp(data.user);
+  await showOwnerApp({ id: "local-owner", email: emailVal }, true);
+});
+
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("loginSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Signing in...";
+  $("loginError").textContent = "";
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({ email, password });
+    if (error) {
+      const isNet = /fetch|network|abort/i.test(error.message || "");
+      $("loginError").textContent = isNet
+        ? `Failed to fetch Supabase Auth. Your network/browser may be blocking ${SUPABASE_URL} or the project may be paused. Click "Test Supabase Connection" or "Offline Vault Mode".`
+        : error.message;
+      btn.disabled = false;
+      btn.textContent = "Unlock Owner Console";
+      return;
+    }
+    await showOwnerApp(data.user, false);
+  } catch (err) {
+    $("loginError").textContent =
+      `Failed to fetch (${err?.message || "Network error"}). Check connection to ${SUPABASE_URL} or use "Offline Vault Mode".`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Unlock Owner Console";
+  }
 });
 
 $("logoutBtn").addEventListener("click", async () => {
-  await db.auth.signOut();
+  if (!isOfflineMode) {
+    try { await db.auth.signOut(); } catch (_) {}
+  }
   showLogin();
 });
 
@@ -286,7 +684,18 @@ document.querySelectorAll(".tab").forEach(btn => {
 });
 
 async function refreshAll() {
+  if (isOfflineMode) {
+    const cached = loadLocalCache();
+    accounts = cached?.accounts || [];
+    subs = cached?.subs || [];
+    reports = cached?.reports || [];
+    chats = cached?.chats || [];
+    updateKPIs();
+    renderActiveTab();
+    return;
+  }
   await Promise.all([loadAccountsAndSubs(), loadReports(), loadChats()]);
+  saveLocalCache();
   updateKPIs();
   renderActiveTab();
 }
@@ -415,7 +824,7 @@ function renderSubs() {
           <div class="muted">${esc(secondaryParts.join(" · "))}</div>
         </div>
         <div class="inline">
-          <span class="badge">${esc(isActive ? `ACTIVE ${r.plan}` : r.status)}</span>
+          <span class="badge ${isActive ? "ok" : ""}">${esc(isActive ? `ACTIVE ${r.plan}` : r.status)}</span>
           <button onclick="activateTier(${idx}, 1)">${is1Active ? "1$ Active" : "Active 1$ Premium"}</button>
           <button onclick="activateTier(${idx}, 3)">${is3Active ? "3$ Active" : "Active 3$ Premium"}</button>
           <button class="ghost" onclick="setAccountPending(${idx})">Pending</button>
@@ -431,6 +840,17 @@ async function activateTier(idx, tierUsd) {
 
   const now = new Date().toISOString();
   const planLabel = tierUsd === 3 ? "$3/month" : "$1/month";
+
+  if (isOfflineMode) {
+    acc.plan = planLabel;
+    acc.amount_usd = tierUsd;
+    acc.status = "active";
+    acc.created_at = now;
+    saveLocalCache();
+    updateKPIs();
+    renderSubs();
+    return;
+  }
 
   if (acc.user_id) {
     const { error: proErr } = await db
@@ -474,12 +894,22 @@ async function activateTier(idx, tierUsd) {
   }
 
   await loadAccountsAndSubs();
+  saveLocalCache();
 }
 
 async function setAccountPending(idx) {
   const acc = getFilteredAccounts()[idx];
   if (!acc) return;
   const now = new Date().toISOString();
+
+  if (isOfflineMode) {
+    acc.status = "pending_payment";
+    acc.created_at = now;
+    saveLocalCache();
+    updateKPIs();
+    renderSubs();
+    return;
+  }
 
   if (acc.user_id) {
     await db
@@ -501,6 +931,7 @@ async function setAccountPending(idx) {
   }
 
   await loadAccountsAndSubs();
+  saveLocalCache();
 }
 
 async function loadReports() {
@@ -517,6 +948,14 @@ async function loadReports() {
 }
 
 async function setReportStatus(id, status) {
+  if (isOfflineMode) {
+    const target = reports.find(r => String(r.id) === String(id));
+    if (target) target.status = status;
+    saveLocalCache();
+    updateKPIs();
+    renderReports();
+    return;
+  }
   const { error } = await db.from("reports").update({ status }).eq("id", id);
   if (error) return alert(error.message);
   await refreshAll();
@@ -543,7 +982,7 @@ function renderReports() {
       </div>
       <div class="msg-body">${esc(r.details || r.message || r.target_id || JSON.stringify(r))}</div>
       <div class="inline">
-        <button class="ok" onclick="setReportStatus('${esc(r.id)}','resolved')">Mark Resolved</button>
+        <button onclick="setReportStatus('${esc(r.id)}','resolved')">Mark Resolved</button>
         <button class="ghost" onclick="setReportStatus('${esc(r.id)}','dismissed')">Dismiss</button>
         <button class="ghost" onclick="setReportStatus('${esc(r.id)}','open')">Reopen</button>
       </div>
@@ -566,6 +1005,13 @@ async function loadChats() {
 
 async function deleteChat(id) {
   if (!confirm("Delete this chat message permanently?")) return;
+  if (isOfflineMode) {
+    chats = chats.filter(m => String(m.id) !== String(id));
+    saveLocalCache();
+    updateKPIs();
+    renderChats();
+    return;
+  }
   const { error } = await db.from("chat_messages").delete().eq("id", id);
   if (error) return alert(error.message);
   await refreshAll();
@@ -575,6 +1021,21 @@ $("ownerMsgForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = $("ownerMsgInput").value.trim();
   if (!text || !currentUser) return;
+  if (isOfflineMode) {
+    chats.unshift({
+      id: "local-" + Date.now(),
+      user_id: currentUser.id,
+      sender_name: "Owner",
+      sender_email: currentUser.email,
+      message: text,
+      created_at: new Date().toISOString()
+    });
+    $("ownerMsgInput").value = "";
+    saveLocalCache();
+    updateKPIs();
+    renderChats();
+    return;
+  }
   const { error } = await db.from("chat_messages").insert({
     user_id: currentUser.id,
     sender_name: "Owner",
@@ -610,14 +1071,18 @@ function renderActiveTab() {
 }
 
 db.auth.onAuthStateChange(async (_event, session) => {
-  if (session?.user) await showOwnerApp(session.user);
-  else showLogin();
+  if (session?.user) await showOwnerApp(session.user, false);
+  else if (!isOfflineMode) showLogin();
 });
 
 (async () => {
-  const { data: { session } } = await db.auth.getSession();
-  if (session?.user) await showOwnerApp(session.user);
-  else showLogin();
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    if (session?.user) await showOwnerApp(session.user, false);
+    else showLogin();
+  } catch (_) {
+    showLogin();
+  }
 })();
 </script>
 </body>
