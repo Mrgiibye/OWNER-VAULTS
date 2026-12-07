@@ -8,10 +8,7 @@
 <style>
   :root {
     --bg: #08080a;
-    --bg-2: #111114;
     --panel: rgba(18, 18, 22, 0.84);
-    --panel-solid: #141418;
-    --panel-elev: #1c1c22;
     --line: rgba(255, 255, 255, 0.11);
     --line-strong: rgba(255, 255, 255, 0.24);
     --text: #f6f6f8;
@@ -19,7 +16,6 @@
     --muted: #8c8c96;
     --white: #ffffff;
     --black: #09090b;
-    --silver: #e4e4e7;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -28,35 +24,19 @@
   }
 
   @keyframes ambientDrift {
-    0% {
-      transform: translate3d(-2%, -2%, 0) scale(1);
-    }
-    50% {
-      transform: translate3d(2%, 1.5%, 0) scale(1.04);
-    }
-    100% {
-      transform: translate3d(-2%, -2%, 0) scale(1);
-    }
+    0% { transform: translate3d(-2%, -2%, 0) scale(1); }
+    50% { transform: translate3d(2%, 1.5%, 0) scale(1.04); }
+    100% { transform: translate3d(-2%, -2%, 0) scale(1); }
   }
 
   @keyframes cardEnter {
-    0% {
-      opacity: 0;
-      transform: translateY(14px) scale(0.988);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
+    0% { opacity: 0; transform: translateY(14px) scale(0.988); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
   }
 
   @keyframes shimmerLine {
-    0% {
-      transform: translateX(-100%);
-    }
-    100% {
-      transform: translateX(220%);
-    }
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(220%); }
   }
 
   body {
@@ -69,7 +49,6 @@
     position: relative;
   }
 
-  /* Nền trắng đen sang trọng có chuyển động nhẹ mượt mà */
   body::before {
     content: "";
     position: fixed;
@@ -84,7 +63,6 @@
     pointer-events: none;
   }
 
-  /* Lưới mảnh tinh tế kiểu editorial luxury */
   body::after {
     content: "";
     position: fixed;
@@ -98,9 +76,7 @@
     pointer-events: none;
   }
 
-  .hidden {
-    display: none !important;
-  }
+  .hidden { display: none !important; }
 
   .wrap {
     max-width: 1180px;
@@ -156,26 +132,9 @@
     font-weight: 700;
   }
 
-  .muted {
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.45;
-  }
-
-  .row {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-  .between {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
+  .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .between { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
 
   input, select, textarea, button {
     font: inherit;
@@ -194,19 +153,9 @@
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
   }
 
-  select option {
-    background: #141418;
-    color: #f6f6f8;
-  }
-
-  input, select, textarea {
-    width: 100%;
-  }
-
-  textarea {
-    min-height: 88px;
-    resize: vertical;
-  }
+  select option { background: #141418; color: #f6f6f8; }
+  input, select, textarea { width: 100%; }
+  textarea { min-height: 88px; resize: vertical; }
 
   button {
     cursor: pointer;
@@ -230,18 +179,9 @@
     pointer-events: none;
   }
 
-  button:hover {
-    transform: translateY(-1.5px);
-    box-shadow: 0 10px 26px rgba(255, 255, 255, 0.18);
-  }
-
-  button:hover::after {
-    transform: translateX(120%);
-  }
-
-  button:active {
-    transform: translateY(0) scale(0.985);
-  }
+  button:hover { transform: translateY(-1.5px); box-shadow: 0 10px 26px rgba(255, 255, 255, 0.18); }
+  button:hover::after { transform: translateX(120%); }
+  button:active { transform: translateY(0) scale(0.985); }
 
   button.ghost {
     background: rgba(255, 255, 255, 0.03);
@@ -251,11 +191,7 @@
     box-shadow: none;
   }
 
-  button.ghost:hover {
-    background: rgba(255, 255, 255, 0.09);
-    border-color: var(--line-strong);
-    box-shadow: none;
-  }
+  button.ghost:hover { background: rgba(255, 255, 255, 0.09); border-color: var(--line-strong); box-shadow: none; }
 
   button.subtle-solid {
     background: #24242b;
@@ -264,10 +200,7 @@
     box-shadow: none;
   }
 
-  button.subtle-solid:hover {
-    background: #30303a;
-    border-color: rgba(255, 255, 255, 0.42);
-  }
+  button.subtle-solid:hover { background: #30303a; border-color: rgba(255, 255, 255, 0.42); }
 
   button.bad {
     background: #1a1a1f;
@@ -276,69 +209,17 @@
     box-shadow: none;
   }
 
-  button.bad:hover {
-    background: #ffffff;
-    color: #09090b;
-  }
+  button.bad:hover { background: #ffffff; color: #09090b; }
 
-  .login-box {
-    max-width: 440px;
-    margin: 8vh auto;
-    padding: 28px;
-    animation: cardEnter 0.65s var(--ease) both;
-  }
-
-  .grid-4 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 14px;
-    margin: 18px 0;
-  }
-
-  .kpi .num {
-    font-size: 30px;
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    margin-top: 8px;
-    color: var(--white);
-    transition: transform 0.3s var(--ease);
-  }
-
-  .kpi:hover .num {
-    transform: translateX(2px);
-  }
-
-  .tabs {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin: 18px 0 14px;
-  }
-
-  .tab {
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--muted);
-    border: 1px solid var(--line);
-    box-shadow: none;
-  }
-
-  .tab:hover {
-    color: var(--white);
-    border-color: var(--line-strong);
-    box-shadow: none;
-  }
-
-  .tab.active {
-    background: #ffffff;
-    color: #09090b;
-    border-color: #ffffff;
-    box-shadow: 0 8px 24px rgba(255, 255, 255, 0.16);
-  }
-
-  .list {
-    display: grid;
-    gap: 11px;
-  }
+  .login-box { max-width: 440px; margin: 8vh auto; padding: 28px; animation: cardEnter 0.65s var(--ease) both; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 18px 0; }
+  .kpi .num { font-size: 30px; font-weight: 800; letter-spacing: -0.04em; margin-top: 8px; color: var(--white); transition: transform 0.3s var(--ease); }
+  .kpi:hover .num { transform: translateX(2px); }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 14px; }
+  .tab { background: rgba(255, 255, 255, 0.03); color: var(--muted); border: 1px solid var(--line); box-shadow: none; }
+  .tab:hover { color: var(--white); border-color: var(--line-strong); box-shadow: none; }
+  .tab.active { background: #ffffff; color: #09090b; border-color: #ffffff; box-shadow: 0 8px 24px rgba(255, 255, 255, 0.16); }
+  .list { display: grid; gap: 11px; }
 
   .item, .data-row {
     background: rgba(255, 255, 255, 0.025);
@@ -349,19 +230,8 @@
     animation: cardEnter 0.4s var(--ease) both;
   }
 
-  .item:hover, .data-row:hover {
-    transform: translateY(-2px);
-    border-color: var(--line-strong);
-    background: rgba(255, 255, 255, 0.045);
-  }
-
-  .data-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
+  .item:hover, .data-row:hover { transform: translateY(-2px); border-color: var(--line-strong); background: rgba(255, 255, 255, 0.045); }
+  .data-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
 
   .badge {
     display: inline-block;
@@ -376,17 +246,8 @@
     border: 1px solid rgba(255, 255, 255, 0.2);
   }
 
-  .badge.ok {
-    background: #ffffff;
-    color: #09090b;
-    border-color: #ffffff;
-  }
-
-  .badge.warn {
-    background: rgba(255, 255, 255, 0.14);
-    color: #f4f4f5;
-    border-color: rgba(255, 255, 255, 0.35);
-  }
+  .badge.ok { background: #ffffff; color: #09090b; border-color: #ffffff; }
+  .badge.warn { background: rgba(255, 255, 255, 0.14); color: #f4f4f5; border-color: rgba(255, 255, 255, 0.35); }
 
   .err {
     color: #f4f4f5;
@@ -399,38 +260,16 @@
     margin-top: 10px;
   }
 
-  .err:empty {
-    display: none;
-  }
-
-  .msg-body {
-    white-space: pre-wrap;
-    margin: 8px 0;
-    line-height: 1.5;
-    color: var(--text-soft);
-  }
-
-  .inline {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
+  .err:empty { display: none; }
+  .msg-body { white-space: pre-wrap; margin: 8px 0; line-height: 1.5; color: var(--text-soft); }
+  .inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 </style>
 </head>
 <body>
 
 <div id="loginScreen" class="wrap">
   <div class="card login-box">
-    <span class="badge">RESTRICTED · OWNER ONLY</span>
+    <span class="badge">MR.GIIBYE · OWNER ONLY</span>
     <h1 style="margin-top:12px;">Owner Vault</h1>
     <p class="muted">Sign in with your authorized owner account to manage subscriptions, reports, and live community chat.</p>
     <form id="loginForm" style="display:grid; gap:13px; margin-top:18px;">
@@ -527,10 +366,11 @@
 </div>
 
 <script>
-const SUPABASE_URL = "https://pnszzqhpdrsqjhgwppbp.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBuc3p6cWhwZHJzcWpoZ3dwcGJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIzOTc4MzQsImV4cCI6MjA4Nzk3MzgzNH0.V2q905pD0Q4U0W706-M21X3f_19702z52o2mS_50k6s";
+const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwdXNwbHVlaXJiZ2x4empybGRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NjU4ODksImV4cCI6MjExMTA0MTg4OX0.--UmJkSC4CHb8fCyT7vxNBLfEzuTnyCKsA_LICbnvpw";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
 const OWNER_EMAILS = ["thanhxuan1963ct@gmail.com"];
-const LOCAL_VAULT_KEY = "owner_vault_local_cache_v1";
+const LOCAL_VAULT_KEY = "owner_vault_mrgiibye_cache_v1";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -563,8 +403,7 @@ function saveLocalCache() {
 function loadLocalCache() {
   try {
     const raw = localStorage.getItem(LOCAL_VAULT_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw);
+    return raw ? JSON.parse(raw) : null;
   } catch (_) {
     return null;
   }
@@ -610,13 +449,13 @@ function showLogin(msg = "") {
 }
 
 $("testConnBtn").addEventListener("click", async () => {
-  $("loginError").textContent = "Testing connection to Supabase...";
+  $("loginError").textContent = "Testing connection to MR.GIIBYE Supabase...";
   const diag = await checkSupabaseReachable();
   if (diag.ok) {
-    $("loginError").textContent = `Connected to Supabase (${diag.status}). You can sign in now.`;
+    $("loginError").textContent = `Connected to ${SUPABASE_URL} (${diag.status}). You can sign in now.`;
   } else {
     $("loginError").textContent =
-      `Cannot reach Supabase (${diag.error}). Check internet/DNS/VPN/AdGuard or check if project pnszzqhpdrsqjhgwppbp is paused on Supabase Dashboard, or click "Offline Vault Mode".`;
+      `Cannot reach ${SUPABASE_URL} (${diag.error}). Check internet/DNS/VPN/AdGuard or click "Offline Vault Mode".`;
   }
 });
 
@@ -644,7 +483,7 @@ $("loginForm").addEventListener("submit", async (e) => {
     if (error) {
       const isNet = /fetch|network|abort/i.test(error.message || "");
       $("loginError").textContent = isNet
-        ? `Failed to fetch Supabase Auth. Your network/browser may be blocking ${SUPABASE_URL} or the project may be paused. Click "Test Supabase Connection" or "Offline Vault Mode".`
+        ? `Failed to fetch Supabase Auth (${SUPABASE_URL}). Check connection/DNS or use "Offline Vault Mode".`
         : error.message;
       btn.disabled = false;
       btn.textContent = "Unlock Owner Console";
