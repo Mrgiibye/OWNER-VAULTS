@@ -254,9 +254,12 @@ async function loadMembers() {
   try {
     const { data: subs } = await db.from("pro_subscriptions").select("*");
     (subs || []).forEach(s => {
-      if (!s.email) return;
-      const key = String(s.email).toLowerCase();
-      const prev = map.get(key) || { email: s.email, name: s.email.split("@")[0] };
+      const match = s.email
+        ? Array.from(map.values()).find(x => String(x.email).toLowerCase() === String(s.email).toLowerCase())
+        : Array.from(map.values()).find(x => String(x.user_id) === String(s.user_id));
+      if (!match) return;
+      const key = String(match.email).toLowerCase();
+      const prev = map.get(key);
       map.set(key, {
         ...prev,
         user_id: s.user_id || prev.user_id,
@@ -296,6 +299,17 @@ async function resolveUserRow(m) {
     return byEmail;
   }
   return null;
+}
+
+async function upsertSubscriptionSafe(payload) {
+  const res = await db.from("pro_subscriptions").upsert(payload, { onConflict: "user_id" });
+  if (!res.error) return null;
+  if (/column/i.test(res.error.message)) {
+    const { email, ...withoutEmail } = payload;
+    const retry = await db.from("pro_subscriptions").upsert(withoutEmail, { onConflict: "user_id" });
+    return retry.error || null;
+  }
+  return res.error;
 }
 
 async function syncMemberToMrGiibye(m, noteText = "") {
@@ -343,16 +357,15 @@ async function syncMemberToMrGiibye(m, noteText = "") {
       return;
     }
 
-    const { error: subErr } = await db.from("pro_subscriptions").upsert({
+    const subErr = await upsertSubscriptionSafe({
       user_id: existingRow.user_id,
-      email: existingRow.email || m.email,
       plan: m.plan,
       status: m.status,
       under_18: !!m.under_18,
       starred: !!m.starred,
       expires_at: m.expires_at,
       updated_at: new Date().toISOString()
-    }, { onConflict: "user_id" });
+    });
 
     if (subErr) {
       setStatusMsg(`Đã ghi user_data nhưng lỗi pro_subscriptions: ${subErr.message}`, "err");
