@@ -271,7 +271,7 @@
   <div class="card login-box">
     <span class="badge">MR.GIIBYE · OWNER ONLY</span>
     <h1 style="margin-top:12px;">Owner Vault</h1>
-    <p class="muted">Sign in with your authorized owner account to manage subscriptions, reports, and live community chat.</p>
+    <p class="muted">Owner only: <b>thanhxuan1963ct@gmail.com</b>. Online uses Supabase auth. Offline Vault requires the owner password. Connected to MR.GIIBYE membership data.</p>
     <form id="loginForm" style="display:grid; gap:13px; margin-top:18px;">
       <div>
         <label class="muted" style="display:block; margin-bottom:6px;">Owner Email</label>
@@ -340,11 +340,18 @@
           <option value="open">Open reports</option>
           <option value="resolved">Resolved reports</option>
           <option value="dismissed">Dismissed reports</option>
+          <option value="cancelled">Cancelled premium</option>
         </select>
       </div>
     </div>
   </div>
 
+  <div class="card" style="margin-bottom:12px">
+    <div class="muted" style="line-height:1.55">
+      Status groups: <b>free</b> (not purchased) · <b>registered</b> · <b>pending_payment</b> · <b>active</b> (premium, 1-month countdown) · <b>cancelled</b>.
+      Use ★ Under-18 to watch younger members. Buttons sync to MR.GIIBYE Supabase tables when online.
+    </div>
+  </div>
   <div class="tabs">
     <button class="tab active" data-tab="subs">Accounts &amp; Subscriptions</button>
     <button class="tab" data-tab="reports">User Reports</button>
@@ -461,8 +468,13 @@ $("testConnBtn").addEventListener("click", async () => {
 
 $("offlineFallbackBtn").addEventListener("click", async () => {
   const emailVal = ($("email").value || OWNER_EMAILS[0]).trim().toLowerCase();
+  const passVal = ($("password").value || "");
   if (!OWNER_EMAILS.includes(emailVal)) {
     $("loginError").textContent = "Only authorized owner email can enter Offline Vault Mode.";
+    return;
+  }
+  if (passVal !== "15062012") {
+    $("loginError").textContent = "Wrong password for owner offline mode.";
     return;
   }
   await showOwnerApp({ id: "local-owner", email: emailVal }, true);
@@ -569,7 +581,9 @@ async function loadAccountsAndSubs() {
       plan: r.plan_price || (Number(r.amount_usd) === 3 ? "$3/month" : "$1/month"),
       amount_usd: Number(r.amount_usd) || (String(r.plan_price || "").includes("3") ? 3 : 1),
       status: r.status || "registered",
-      created_at: r.updated_at || r.created_at || ""
+      created_at: r.updated_at || r.created_at || "",
+      expires_at: r.expires_at || "",
+      under18: !!(r.under18 || r.is_under18)
     });
   }
 
@@ -641,36 +655,132 @@ function getFilteredAccounts() {
   });
 }
 
+function daysLeftFrom(iso) {
+  if (!iso) return null;
+  const end = new Date(iso).getTime();
+  if (!end) return null;
+  const diff = end - Date.now();
+  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+}
+
 function renderSubs() {
   const filtered = getFilteredAccounts();
+  const stars = JSON.parse(localStorage.getItem("owner_starred_under18") || "{}");
 
   $("viewSubs").innerHTML = filtered.map((r, idx) => {
     const primaryLabel = r.email || r.display_name || r.user_id;
     const secondaryParts = [];
     if (r.display_name && r.email) secondaryParts.push(r.display_name);
-    if (r.user_id && (r.email || r.display_name)) secondaryParts.push("ID: " + r.user_id.slice(0, 8) + "…");
+    if (r.user_id && (r.email || r.display_name)) secondaryParts.push("ID: " + (r.user_id.slice(0, 8) + "…"));
     secondaryParts.push(r.plan || "Free Account");
     if (r.created_at) secondaryParts.push(new Date(r.created_at).toLocaleString());
 
     const isActive = r.status === "active";
     const is1Active = isActive && Number(r.amount_usd) === 1;
     const is3Active = isActive && Number(r.amount_usd) >= 3;
+    const expires = r.expires_at || r.pro_until || "";
+    let countdown = "";
+    if (isActive && expires) {
+      const d = daysLeftFrom(expires);
+      if (d !== null) countdown = d > 0 ? `${d} day(s) left in cycle` : "Expired / renew due";
+    } else if (isActive) {
+      countdown = "1-month cycle (set on activate)";
+    }
+    const under18 = !!(r.under18 || r.is_under18);
+    const starred = !!(stars[r.key] || stars[r.user_id] || stars[r.email]);
 
     return `
       <div class="data-row">
-        <div>
-          <b>${esc(primaryLabel)}</b>
+        <div style="flex:1;min-width:200px">
+          <div class="inline" style="margin-bottom:4px">
+            <b>${esc(primaryLabel)}</b>
+            ${under18 ? `<span class="badge warn">UNDER 18</span>` : ""}
+            ${starred ? `<span class="badge ok">★ WATCH</span>` : ""}
+          </div>
           <div class="muted">${esc(secondaryParts.join(" · "))}</div>
+          ${countdown ? `<div class="muted" style="margin-top:4px">⏱ ${esc(countdown)}</div>` : ""}
         </div>
         <div class="inline">
           <span class="badge ${isActive ? "ok" : ""}">${esc(isActive ? `ACTIVE ${r.plan}` : r.status)}</span>
-          <button onclick="activateTier(${idx}, 1)">${is1Active ? "1$ Active" : "Active 1$ Premium"}</button>
-          <button onclick="activateTier(${idx}, 3)">${is3Active ? "3$ Active" : "Active 3$ Premium"}</button>
-          <button class="ghost" onclick="setAccountPending(${idx})">Pending</button>
+          <button onclick="activateTier(${idx}, 1)">${is1Active ? "$1 Active" : "Premium $1"}</button>
+          <button onclick="activateTier(${idx}, 3)">${is3Active ? "$3 Active" : "Premium $3"}</button>
+          <button class="ghost" onclick="setAccountPending(${idx})">Pending pay</button>
+          <button class="ghost" onclick="cancelPremium(${idx})">Cancel PRO</button>
+          <button class="ghost" onclick="toggleStarUnder18(${idx})">${starred ? "Unstar" : "★ Under-18"}</button>
+          <button class="subtle-solid" onclick="sendPayReminder(${idx})">Msg: pay due</button>
         </div>
       </div>
     `;
   }).join("") || `<p class="muted">No matching accounts found. (${esc(currentUser?.email || "")})</p>`;
+}
+
+function toggleStarUnder18(idx) {
+  const acc = getFilteredAccounts()[idx];
+  if (!acc) return;
+  const stars = JSON.parse(localStorage.getItem("owner_starred_under18") || "{}");
+  const key = acc.key || acc.user_id || acc.email;
+  if (stars[key]) delete stars[key];
+  else stars[key] = { at: new Date().toISOString(), under18: true };
+  localStorage.setItem("owner_starred_under18", JSON.stringify(stars));
+  renderSubs();
+}
+
+async function cancelPremium(idx) {
+  const acc = getFilteredAccounts()[idx];
+  if (!acc) return;
+  if (!confirm("Cancel premium for this user?")) return;
+  const now = new Date().toISOString();
+  if (isOfflineMode) {
+    acc.status = "cancelled";
+    acc.plan = "Cancelled";
+    acc.amount_usd = 0;
+    saveLocalCache();
+    updateKPIs();
+    renderSubs();
+    return;
+  }
+  if (acc.user_id) {
+    await db.from("pro_subscriptions").update({ status: "cancelled", updated_at: now }).eq("user_id", acc.user_id);
+  }
+  const matchedSub = subs.find(s =>
+    (acc.user_id && s.user_id === acc.user_id) ||
+    (acc.email && (s.email || "").toLowerCase() === acc.email.toLowerCase())
+  );
+  if (matchedSub) {
+    await db.from("subscriptions").update({ status: "cancelled", updated_at: now }).eq("id", matchedSub.id);
+  }
+  await loadAccountsAndSubs();
+  saveLocalCache();
+}
+
+async function sendPayReminder(idx) {
+  const acc = getFilteredAccounts()[idx];
+  if (!acc) return;
+  const msg = `MR.GIIBYE Owner notice: Your premium payment is due. Please complete payment to keep PRO access active. Account: ${acc.email || acc.display_name || acc.user_id}`;
+  if (isOfflineMode) {
+    chats.unshift({
+      id: "local-" + Date.now(),
+      user_id: currentUser.id,
+      sender_name: "Owner",
+      sender_email: currentUser.email,
+      message: msg,
+      target: acc.email || acc.user_id,
+      created_at: new Date().toISOString()
+    });
+    saveLocalCache();
+    updateKPIs();
+    alert("Payment reminder saved to chat log (offline).");
+    return;
+  }
+  const { error } = await db.from("chat_messages").insert({
+    user_id: currentUser.id,
+    sender_name: "Owner",
+    sender_email: currentUser.email,
+    message: msg
+  });
+  if (error) return alert(error.message);
+  alert("Payment reminder posted to community chat.");
+  await refreshAll();
 }
 
 async function activateTier(idx, tierUsd) {
@@ -681,10 +791,13 @@ async function activateTier(idx, tierUsd) {
   const planLabel = tierUsd === 3 ? "$3/month" : "$1/month";
 
   if (isOfflineMode) {
+    const exp = new Date();
+    exp.setMonth(exp.getMonth() + 1);
     acc.plan = planLabel;
     acc.amount_usd = tierUsd;
     acc.status = "active";
     acc.created_at = now;
+    acc.expires_at = exp.toISOString();
     saveLocalCache();
     updateKPIs();
     renderSubs();
@@ -701,6 +814,7 @@ async function activateTier(idx, tierUsd) {
         plan_price: planLabel,
         amount_usd: tierUsd,
         status: "active",
+        expires_at: new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString(),
         updated_at: now
       }, { onConflict: "user_id" });
 
