@@ -99,6 +99,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); }
 .countdown { font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--gold-2); font-weight: 700; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .msg { font-size: 13px; color: var(--gold-2); min-height: 18px; }
+.msg.err { color: var(--danger); }
+.msg.ok { color: var(--ok); }
 </style>
 </head>
 <body>
@@ -167,6 +169,13 @@ let members = [];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+function setStatusMsg(text, kind = "") {
+  const el = $("syncMsg");
+  if (!el) return;
+  el.textContent = text;
+  el.className = "msg" + (kind ? " " + kind : "");
+}
+
 function loginAdmin() {
   const em = $("adminEmail").value.trim().toLowerCase();
   const pw = $("adminPass").value;
@@ -210,20 +219,22 @@ function formatCountdown(iso) {
 }
 
 async function loadMembers() {
-  $("syncMsg").textContent = "Đang đồng bộ từ Supabase...";
+  setStatusMsg("Đang đồng bộ từ Supabase...");
   const map = new Map();
   try {
     const cached = JSON.parse(localStorage.getItem(LOCAL_VAULT_KEY) || "[]");
-    cached.forEach(x => map.set(x.email, x));
+    cached.forEach(x => map.set(String(x.email).toLowerCase(), x));
   } catch {}
 
   try {
-    const { data: rows } = await db.from("user_data").select("user_id,email,data,updated_at");
+    const { data: rows, error } = await db.from("user_data").select("user_id,email,data,updated_at");
+    if (error) setStatusMsg("Lỗi đọc user_data: " + error.message, "err");
     (rows || []).forEach(r => {
       if (!r.email) return;
+      const key = String(r.email).toLowerCase();
       const d = r.data || {};
-      const prev = map.get(r.email) || {};
-      map.set(r.email, {
+      const prev = map.get(key) || {};
+      map.set(key, {
         ...prev,
         user_id: r.user_id,
         email: r.email,
@@ -244,8 +255,9 @@ async function loadMembers() {
     const { data: subs } = await db.from("pro_subscriptions").select("*");
     (subs || []).forEach(s => {
       if (!s.email) return;
-      const prev = map.get(s.email) || { email: s.email, name: s.email.split("@")[0] };
-      map.set(s.email, {
+      const key = String(s.email).toLowerCase();
+      const prev = map.get(key) || { email: s.email, name: s.email.split("@")[0] };
+      map.set(key, {
         ...prev,
         user_id: s.user_id || prev.user_id,
         plan: s.plan || prev.plan || "free",
@@ -259,7 +271,7 @@ async function loadMembers() {
 
   members = Array.from(map.values());
   localStorage.setItem(LOCAL_VAULT_KEY, JSON.stringify(members));
-  $("syncMsg").textContent = `Đã tải ${members.length} hội viên.`;
+  setStatusMsg(`Đã tải ${members.length} hội viên.`, "ok");
   updateStats();
   renderList();
 }
@@ -273,17 +285,32 @@ function updateStats() {
   $("stPending1m").textContent = counts.pending_1m;
 }
 
+async function resolveUserRow(m) {
+  if (m.user_id) {
+    const { data: row, error } = await db.from("user_data").select("user_id,email,data").eq("user_id", m.user_id).maybeSingle();
+    if (!error && row) return row;
+  }
+  const { data: byEmail, error: emailErr } = await db.from("user_data").select("user_id,email,data").ilike("email", m.email).maybeSingle();
+  if (!emailErr && byEmail) {
+    m.user_id = byEmail.user_id;
+    return byEmail;
+  }
+  return null;
+}
+
 async function syncMemberToMrGiibye(m, noteText = "") {
   localStorage.setItem(LOCAL_VAULT_KEY, JSON.stringify(members));
   updateStats();
   renderList();
-  if (!m.user_id) {
-    $("syncMsg").textContent = `Đã lưu cục bộ cho ${m.email} (chưa có user_id Supabase).`;
+
+  const existingRow = await resolveUserRow(m);
+  if (!existingRow?.user_id) {
+    setStatusMsg(`Chưa tìm thấy user_id cho ${m.email} trong user_data — user đó cần đăng nhập MR.GIIBYE ít nhất 1 lần.`, "err");
     return;
   }
+
   try {
-    const { data: row } = await db.from("user_data").select("data").eq("user_id", m.user_id).maybeSingle();
-    const prevData = row?.data || {};
+    const prevData = existingRow.data || {};
     const hasNewNote = typeof noteText === "string" && noteText.trim().length > 0;
     const nextData = {
       ...prevData,
@@ -296,19 +323,50 @@ async function syncMemberToMrGiibye(m, noteText = "") {
       owner_note_id: hasNewNote ? String(Date.now()) : (prevData.owner_note_id || null),
       dismissed_owner_note: hasNewNote ? "" : (prevData.dismissed_owner_note || "")
     };
-    await db.from("user_data").upsert({
-      user_id: m.user_id, email: m.email, data: nextData, updated_at: new Date().toISOString()
-    });
-    await db.from("pro_subscriptions").upsert({
-      user_id: m.user_id, email: m.email, plan: m.plan, status: m.status,
-      under_18: !!m.under_18, starred: !!m.starred, expires_at: m.expires_at,
+
+    const { data: savedRows, error: upErr } = await db
+      .from("user_data")
+      .upsert({
+        user_id: existingRow.user_id,
+        email: existingRow.email || m.email,
+        data: nextData,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_id" })
+      .select("user_id");
+
+    if (upErr) {
+      setStatusMsg(`Supabase chặn ghi user_data (${upErr.message}). Kiểm tra RLS Policy bảng user_data.`, "err");
+      return;
+    }
+    if (!savedRows || !savedRows.length) {
+      setStatusMsg(`Không ghi được dòng nào vào user_data cho ${m.email} (có thể bị RLS chặn).`, "err");
+      return;
+    }
+
+    const { error: subErr } = await db.from("pro_subscriptions").upsert({
+      user_id: existingRow.user_id,
+      email: existingRow.email || m.email,
+      plan: m.plan,
+      status: m.status,
+      under_18: !!m.under_18,
+      starred: !!m.starred,
+      expires_at: m.expires_at,
       updated_at: new Date().toISOString()
     }, { onConflict: "user_id" });
-    $("syncMsg").textContent = hasNewNote
-      ? `Đã gửi thông báo & đồng bộ ${m.email} sang MR.GIIBYE.`
-      : `Đã đồng bộ ${m.email} sang MR.GIIBYE.`;
+
+    if (subErr) {
+      setStatusMsg(`Đã ghi user_data nhưng lỗi pro_subscriptions: ${subErr.message}`, "err");
+      return;
+    }
+
+    setStatusMsg(
+      hasNewNote
+        ? `Đã gửi văn bản & đồng bộ ${m.email} (user_id: ${existingRow.user_id.slice(0, 8)}...).`
+        : `Đã đồng bộ ${m.email} sang MR.GIIBYE.`,
+      "ok"
+    );
   } catch (e) {
-    $("syncMsg").textContent = "Lỗi đồng bộ Supabase: " + (e.message || e);
+    setStatusMsg("Lỗi đồng bộ Supabase: " + (e.message || e), "err");
   }
 }
 
@@ -361,7 +419,7 @@ function quickAddMember() {
   const email = prompt("Nhập email hội viên:");
   if (!email) return;
   const clean = email.trim().toLowerCase();
-  if (members.some(x => x.email === clean)) return alert("Email đã tồn tại.");
+  if (members.some(x => x.email.toLowerCase() === clean)) return alert("Email đã tồn tại.");
   members.unshift({
     email: clean, name: clean.split("@")[0], age: "—", under_18: false,
     starred: false, plan: "free", status: "free", expires_at: null, payment_due: false, last_note: ""
