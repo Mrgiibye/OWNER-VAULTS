@@ -283,14 +283,18 @@ async function syncMemberToMrGiibye(m, noteText = "") {
   }
   try {
     const { data: row } = await db.from("user_data").select("data").eq("user_id", m.user_id).maybeSingle();
+    const prevData = row?.data || {};
+    const hasNewNote = typeof noteText === "string" && noteText.trim().length > 0;
     const nextData = {
-      ...(row?.data || {}),
+      ...prevData,
       pro_active: m.status === "active" || m.status === "pending_1m",
       creator_pro: m.plan === "creator_10_mo" && m.status !== "cancelled",
       pro_plan: m.plan,
       pro_until: m.expires_at,
       starred_under18: !!m.starred,
-      owner_note: noteText || (row?.data?.owner_note || "")
+      owner_note: hasNewNote ? noteText.trim() : (prevData.owner_note || ""),
+      owner_note_id: hasNewNote ? String(Date.now()) : (prevData.owner_note_id || null),
+      dismissed_owner_note: hasNewNote ? "" : (prevData.dismissed_owner_note || "")
     };
     await db.from("user_data").upsert({
       user_id: m.user_id, email: m.email, data: nextData, updated_at: new Date().toISOString()
@@ -300,7 +304,9 @@ async function syncMemberToMrGiibye(m, noteText = "") {
       under_18: !!m.under_18, starred: !!m.starred, expires_at: m.expires_at,
       updated_at: new Date().toISOString()
     }, { onConflict: "user_id" });
-    $("syncMsg").textContent = `Đã đồng bộ ${m.email} sang MR.GIIBYE.`;
+    $("syncMsg").textContent = hasNewNote
+      ? `Đã gửi thông báo & đồng bộ ${m.email} sang MR.GIIBYE.`
+      : `Đã đồng bộ ${m.email} sang MR.GIIBYE.`;
   } catch (e) {
     $("syncMsg").textContent = "Lỗi đồng bộ Supabase: " + (e.message || e);
   }
