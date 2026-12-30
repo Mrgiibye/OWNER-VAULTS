@@ -1,1041 +1,1050 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-theme="gold" data-fs="md">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Owner Vault · Monochrome Luxury Console</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#050505">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MR.GIIBYE — Learn How to Make Money Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23050505' stroke='%23d4af37' stroke-width='3'/><text x='32' y='42' text-anchor='middle' font-size='26' font-weight='900' font-family='Arial' fill='%23f5e6a8'>MG</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root {
-    --bg: #08080a;
-    --panel: rgba(18, 18, 22, 0.84);
-    --line: rgba(255, 255, 255, 0.11);
-    --line-strong: rgba(255, 255, 255, 0.24);
-    --text: #f6f6f8;
-    --text-soft: #d2d2d8;
-    --muted: #8c8c96;
-    --white: #ffffff;
-    --black: #09090b;
-    --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  }
+:root {
+  --bg: #050505;
+  --panel: #0e0e11;
+  --line: #2b2b33;
+  --muted: #b4b4bd;
+  --white: #f7f7f9;
+  --accent: #d4af37;
+  --accent-2: #f5e6a8;
+  --glow: rgba(212, 175, 55, 0.34);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --display: "Plus Jakarta Sans", "Instrument Sans", sans-serif;
+  --fs: 15px;
+}
+html[data-theme="gold"] { --accent: #d4af37; --accent-2: #f5e6a8; --glow: rgba(212, 175, 55, 0.36); }
+html[data-theme="platinum"] { --accent: #e8e8ea; --accent-2: #ffffff; --glow: rgba(255,255,255,0.22); --line: #3a3a42; }
+html[data-theme="emerald"] { --accent: #34d399; --accent-2: #a7f3d0; --glow: rgba(52, 211, 153, 0.32); }
+html[data-theme="crimson"] { --accent: #fb7185; --accent-2: #fecdd3; --glow: rgba(251, 113, 133, 0.28); }
+html[data-theme="cyber"] { --accent: #22d3ee; --accent-2: #a5f3fc; --glow: rgba(34, 211, 238, 0.32); }
+html[data-fs="sm"] { --fs: 14px; }
+html[data-fs="md"] { --fs: 15px; }
+html[data-fs="lg"] { --fs: 17px; }
+html[data-fs="xl"] { --fs: 19px; }
 
-  * {
-    box-sizing: border-box;
-  }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+html, body {
+  background: var(--bg);
+  color: var(--white);
+  font: var(--fs)/1.65 var(--font);
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+.hidden { display: none !important; }
 
-  @keyframes ambientDrift {
-    0% { transform: translate3d(-2%, -2%, 0) scale(1); }
-    50% { transform: translate3d(2%, 1.5%, 0) scale(1.04); }
-    100% { transform: translate3d(-2%, -2%, 0) scale(1); }
-  }
+.ambient {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -15%, var(--glow), transparent 55%),
+    radial-gradient(ellipse 40% 30% at 10% 85%, var(--glow), transparent 45%),
+    #050505;
+}
+.ambient-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse at center, black 15%, transparent 72%);
+}
 
-  @keyframes cardEnter {
-    0% { opacity: 0; transform: translateY(14px) scale(0.988); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
+.wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 20px 18px 98px; }
+@media (min-width: 900px) { .wrap { padding: 36px 28px 60px; } }
 
-  @keyframes shimmerLine {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(220%); }
-  }
+.auth-screen, .survey-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 24px 16px; position: relative; z-index: 2;
+}
+.auth-card, .survey-card {
+  width: 100%; max-width: 420px;
+  background: rgba(14,14,17,0.94); border: 1px solid var(--line); border-radius: 20px;
+  padding: 34px 26px; text-align: center; backdrop-filter: blur(12px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.48);
+}
+.survey-card { max-width: 540px; text-align: left; }
+.logo-mark {
+  width: 66px; height: 66px; margin: 0 auto 16px;
+  background: #08080a; color: var(--accent-2); border: 1.5px solid var(--accent);
+  border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-weight: 800; font-size: 22px;
+}
+.auth-card h1, .survey-card h2, .page-title h1, .hero h2, .brand span:last-child { font-family: var(--display); }
+.auth-card h1 { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+.auth-card .tag { color: var(--muted); font-size: 11.5px; letter-spacing: 2.2px; text-transform: uppercase; margin-bottom: 18px; font-weight: 600; }
+.auth-card input, .survey-card input, .panel input, .panel textarea, .panel select {
+  width: 100%; background: #09090b; border: 1px solid #32323b; border-radius: 12px;
+  padding: 12px 14px; margin: 7px 0; outline: none;
+}
+.auth-card input:focus, .panel input:focus, .panel textarea:focus, .panel select:focus { border-color: var(--accent); }
 
-  body {
-    margin: 0;
-    min-height: 100vh;
-    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
-    overflow-x: hidden;
-    position: relative;
-  }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%;
+  padding: 12px 16px; border: 0; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #09090b;
+  font-family: var(--display); font-weight: 700; cursor: pointer; margin-top: 8px;
+  transition: transform .18s var(--ease), opacity .18s;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn.secondary { background: #121216; color: var(--white); border: 1px solid var(--line); }
+.btn.secondary:hover:not(:disabled) { border-color: var(--accent); }
 
-  body::before {
-    content: "";
-    position: fixed;
-    inset: -14%;
-    z-index: -2;
-    background:
-      radial-gradient(circle at 18% 14%, rgba(255, 255, 255, 0.11) 0%, transparent 42%),
-      radial-gradient(circle at 82% 22%, rgba(212, 212, 216, 0.08) 0%, transparent 46%),
-      radial-gradient(circle at 50% 88%, rgba(255, 255, 255, 0.06) 0%, transparent 52%),
-      linear-gradient(180deg, #0b0b0d 0%, #070709 55%, #0c0c0f 100%);
-    animation: ambientDrift 18s var(--ease) infinite;
-    pointer-events: none;
-  }
+.muted { color: var(--muted); }
+.auth-msg { margin-top: 12px; font-size: 13px; min-height: 18px; }
+.survey-card h2 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+.survey-card .lead { color: var(--muted); font-size: 13.5px; margin-bottom: 18px; }
+.q { margin-bottom: 16px; }
+.q label { display: block; font-weight: 700; font-size: 13.5px; margin-bottom: 10px; }
+.q .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  border: 1px solid #32323b; background: #0d0d10; color: #e2e2e8; border-radius: 999px;
+  padding: 9px 14px; cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.chip.active { background: var(--accent); color: #09090b; border-color: var(--accent); }
 
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-    background-size: 64px 64px;
-    mask-image: radial-gradient(ellipse at center, black 35%, transparent 88%);
-    pointer-events: none;
-  }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; }
+.brand .mark {
+  width: 38px; height: 38px; border-radius: 11px; background: #08080a; color: var(--accent-2);
+  border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800;
+}
 
-  .hidden { display: none !important; }
+.side-nav { display: none; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.side-nav button {
+  background: #121216; border: 1px solid #2b2b33; color: #d4d4dc;
+  border-radius: 999px; padding: 9px 14px; font-weight: 700; cursor: pointer;
+}
+.side-nav button.active { background: var(--accent); color: #09090b; border-color: var(--accent); }
+@media (min-width: 900px) { .side-nav { display: flex; } }
 
-  .wrap {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 28px 20px 72px;
-    animation: cardEnter 0.55s var(--ease) both;
-  }
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  background: rgba(8,8,11,0.95); border-top: 1px solid #24242c; backdrop-filter: blur(14px);
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+}
+.bottom-nav button {
+  background: transparent; border: 0; color: #8c8c96; font-size: 10.5px; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; cursor: pointer;
+}
+.bottom-nav button.active { color: var(--accent-2); }
+.bottom-nav svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+@media (min-width: 900px) { .bottom-nav { display: none; } }
 
-  .card {
-    position: relative;
-    overflow: hidden;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    padding: 22px;
-    backdrop-filter: blur(18px) saturate(120%);
-    -webkit-backdrop-filter: blur(18px) saturate(120%);
-    box-shadow:
-      0 24px 60px rgba(0, 0, 0, 0.55),
-      inset 0 1px 0 rgba(255, 255, 255, 0.09);
-    transition: border-color 0.35s var(--ease), transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
-  }
+.page { display: none; }
+.page.active { display: block; }
+.page-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.page-title h1 { font-size: 24px; font-weight: 800; }
+@media (min-width: 900px) { .page-title h1 { font-size: 30px; } }
 
-  .card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 45%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-    opacity: 0;
-    transition: opacity 0.4s var(--ease);
-    pointer-events: none;
-  }
+.hero {
+  border: 1px solid var(--line); border-radius: 22px; padding: 28px 22px;
+  background: linear-gradient(145deg, rgba(212,175,55,0.08), transparent 48%), rgba(14,14,17,0.94);
+  margin-bottom: 16px;
+}
+.hero h2 { font-family: var(--display); font-size: clamp(25px, 5vw, 38px); font-weight: 800; line-height: 1.15; margin-bottom: 10px; }
+.hero p { color: var(--muted); max-width: 600px; }
 
-  .card:hover {
-    border-color: var(--line-strong);
-    box-shadow:
-      0 28px 70px rgba(0, 0, 0, 0.68),
-      inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  }
+.panel { background: rgba(14,14,17,0.92); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 14px; }
+.panel h3 { font-family: var(--display); font-size: 15.5px; font-weight: 800; margin-bottom: 8px; }
+.grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 720px) { .grid.cols-2 { grid-template-columns: 1fr 1fr; } }
 
-  .card:hover::before {
-    opacity: 1;
-    animation: shimmerLine 1.4s var(--ease);
-  }
+.path-card, .media-card {
+  background: #0b0b0e; border: 1px solid #282830; border-radius: 16px; padding: 16px; cursor: pointer;
+  transition: border-color .2s, transform .2s;
+}
+.path-card:hover, .media-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.path-card .kicker { font-size: 11px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; font-weight: 700; }
+.path-card h4, .media-card h4 { font-family: var(--display); font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.path-card p, .media-meta { font-size: 13px; color: var(--muted); }
+.path-card .soon { display: inline-block; margin-top: 10px; font-size: 11px; font-weight: 700; border: 1px solid #33333d; border-radius: 999px; padding: 4px 10px; color: var(--accent-2); }
 
-  h1, h2, h3 {
-    margin: 0 0 10px;
-    letter-spacing: -0.03em;
-    color: var(--white);
-    font-weight: 700;
-  }
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 14px; }
+.stat .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.1px; font-weight: 700; }
+.stat .v { font-family: var(--display); font-size: 22px; font-weight: 800; margin-top: 4px; }
+.empty { text-align: center; color: var(--muted); padding: 28px 12px; }
 
-  .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
-  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-  .between { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+.pro-badge {
+  display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.9px;
+  border: 1px solid var(--accent); color: var(--accent-2); border-radius: 999px;
+  padding: 2px 8px; margin-left: 6px; vertical-align: middle;
+}
+.rank-chip {
+  display: inline-flex; align-items: center; border: 1px solid var(--accent); color: var(--accent-2);
+  border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700;
+}
 
-  input, select, textarea, button {
-    font: inherit;
-    border-radius: 12px;
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
-    padding: 11px 14px;
-    transition: all 0.25s var(--ease);
-  }
+.profile-showcase-card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; margin-bottom: 12px; }
+.profile-banner-box { height: 150px; background: linear-gradient(135deg, #1a1710 0%, #09090b 55%, var(--glow)); overflow: hidden; }
+.profile-banner-box img, .profile-banner-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.profile-card-body { padding: 16px; }
+.profile-card-top-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: -42px; margin-bottom: 12px; }
+.profile-avatar { width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--accent); object-fit: cover; background: #141418; }
+.profile-avatar.placeholder { display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--accent-2); }
+.profile-status-pill { background: rgba(10,10,14,0.85); border: 1px solid var(--accent); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: var(--accent-2); }
+.interest-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.interest-pills span { font-size: 11px; font-weight: 700; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: #dcdce4; }
 
-  input:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: rgba(255, 255, 255, 0.48);
-    background: rgba(255, 255, 255, 0.075);
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
-  }
+.file-picker { display: flex; align-items: center; gap: 10px; margin: 8px 0 12px; flex-wrap: wrap; }
+.file-choose-btn { display: inline-block; background: #16161c; border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.file-input-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.file-name-text { font-size: 12px; color: var(--muted); }
 
-  select option { background: #141418; color: #f6f6f8; }
-  input, select, textarea { width: 100%; }
-  textarea { min-height: 88px; resize: vertical; }
+.chat-list, .friend-list { display: flex; flex-direction: column; gap: 8px; }
+.friend-row, .chat-msg { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 12px 14px; }
+.friend-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; }
+.friend-menu {
+  position: absolute; right: 12px; top: 54px; background: #141419; border: 1px solid var(--accent);
+  border-radius: 12px; padding: 6px; z-index: 25; display: flex; flex-direction: column; gap: 4px; min-width: 132px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+}
+.chat-thread { max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; padding: 4px; }
+.chat-msg.mine { border-color: var(--accent); background: #14120d; }
+.chat-msg .meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.chat-msg img, .chat-msg video { max-width: 100%; border-radius: 10px; margin-top: 6px; max-height: 220px; object-fit: cover; }
+.chat-msg .ephemeral { font-size: 11px; color: var(--accent-2); margin-top: 6px; }
 
-  button {
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(180deg, #ffffff 0%, #dcdce2 100%);
-    color: var(--black);
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    box-shadow: 0 6px 20px rgba(255, 255, 255, 0.12);
-  }
+.lesson-block { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+.lesson-block h4 { font-family: var(--display); font-size: 15px; font-weight: 800; margin-bottom: 6px; color: var(--accent-2); }
+.lesson-illus {
+  width: 100%; border-radius: 12px; border: 1px dashed var(--accent); background: #11100c;
+  min-height: 92px; display: flex; align-items: center; justify-content: center; margin: 10px 0;
+  color: var(--accent-2); font-size: 13px; font-weight: 700; text-align: center; padding: 12px;
+}
 
-  button::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.55) 50%, transparent 75%);
-    transform: translateX(-120%);
-    transition: transform 0.65s var(--ease);
-    pointer-events: none;
-  }
-
-  button:hover { transform: translateY(-1.5px); box-shadow: 0 10px 26px rgba(255, 255, 255, 0.18); }
-  button:hover::after { transform: translateX(120%); }
-  button:active { transform: translateY(0) scale(0.985); }
-
-  button.ghost {
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--text);
-    border: 1px solid var(--line);
-    font-weight: 600;
-    box-shadow: none;
-  }
-
-  button.ghost:hover { background: rgba(255, 255, 255, 0.09); border-color: var(--line-strong); box-shadow: none; }
-
-  button.subtle-solid {
-    background: #24242b;
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: none;
-  }
-
-  button.subtle-solid:hover { background: #30303a; border-color: rgba(255, 255, 255, 0.42); }
-
-  button.bad {
-    background: #1a1a1f;
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    box-shadow: none;
-  }
-
-  button.bad:hover { background: #ffffff; color: #09090b; }
-
-  .login-box { max-width: 440px; margin: 8vh auto; padding: 28px; animation: cardEnter 0.65s var(--ease) both; }
-  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 18px 0; }
-  .kpi .num { font-size: 30px; font-weight: 800; letter-spacing: -0.04em; margin-top: 8px; color: var(--white); transition: transform 0.3s var(--ease); }
-  .kpi:hover .num { transform: translateX(2px); }
-  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 14px; }
-  .tab { background: rgba(255, 255, 255, 0.03); color: var(--muted); border: 1px solid var(--line); box-shadow: none; }
-  .tab:hover { color: var(--white); border-color: var(--line-strong); box-shadow: none; }
-  .tab.active { background: #ffffff; color: #09090b; border-color: #ffffff; box-shadow: 0 8px 24px rgba(255, 255, 255, 0.16); }
-  .list { display: grid; gap: 11px; }
-
-  .item, .data-row {
-    background: rgba(255, 255, 255, 0.025);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 14px 16px;
-    transition: transform 0.28s var(--ease), border-color 0.28s var(--ease), background 0.28s var(--ease);
-    animation: cardEnter 0.4s var(--ease) both;
-  }
-
-  .item:hover, .data-row:hover { transform: translateY(-2px); border-color: var(--line-strong); background: rgba(255, 255, 255, 0.045); }
-  .data-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
-
-  .badge {
-    display: inline-block;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--white);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-  }
-
-  .badge.ok { background: #ffffff; color: #09090b; border-color: #ffffff; }
-  .badge.warn { background: rgba(255, 255, 255, 0.14); color: #f4f4f5; border-color: rgba(255, 255, 255, 0.35); }
-
-  .err {
-    color: #f4f4f5;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 12.5px;
-    line-height: 1.45;
-    margin-top: 10px;
-  }
-
-  .err:empty { display: none; }
-  .msg-body { white-space: pre-wrap; margin: 8px 0; line-height: 1.5; color: var(--text-soft); }
-  .inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.theme-grid, .fs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+@media (min-width: 600px) { .theme-grid { grid-template-columns: repeat(3, 1fr); } .fs-grid { grid-template-columns: repeat(4, 1fr); } }
+.theme-btn, .fs-btn { border: 1px solid var(--line); background: #0c0c0f; border-radius: 14px; padding: 13px 12px; cursor: pointer; text-align: center; font-weight: 700; font-size: 13px; }
+.theme-btn.active, .fs-btn.active { border-color: var(--accent); background: #16140e; }
+.theme-swatch { width: 100%; height: 26px; border-radius: 8px; margin-bottom: 8px; background: linear-gradient(135deg, var(--a2), var(--a1)); }
+.shine-line { height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin: 14px 0; opacity: 0.7; }
+.notice-banner { border: 1px solid var(--accent); background: rgba(212,175,55,0.08); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 13px; color: var(--accent-2); }
 </style>
 </head>
 <body>
+<div class="ambient" aria-hidden="true"><div class="ambient-grid"></div></div>
 
-<div id="loginScreen" class="wrap">
-  <div class="card login-box">
-    <span class="badge">MR.GIIBYE · OWNER ONLY</span>
-    <h1 style="margin-top:12px;">Owner Vault</h1>
-    <p class="muted">Owner only: <b>thanhxuan1963ct@gmail.com</b>. Online uses Supabase auth. Offline Vault requires the owner password. Connected to MR.GIIBYE membership data.</p>
-    <form id="loginForm" style="display:grid; gap:13px; margin-top:18px;">
-      <div>
-        <label class="muted" style="display:block; margin-bottom:6px;">Owner Email</label>
-        <input id="email" type="email" autocomplete="username" value="thanhxuan1963ct@gmail.com" placeholder="thanhxuan1963ct@gmail.com" required />
-      </div>
-      <div>
-        <label class="muted" style="display:block; margin-bottom:6px;">Password</label>
-        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
-      </div>
-      <button type="submit" id="loginSubmitBtn">Unlock Owner Console</button>
-      <div class="row" style="gap:8px; margin-top:2px;">
-        <button type="button" class="ghost" id="testConnBtn" style="flex:1; padding:9px 12px; font-size:12.5px;">Test Supabase Connection</button>
-        <button type="button" class="subtle-solid" id="offlineFallbackBtn" style="flex:1; padding:9px 12px; font-size:12.5px;">Offline Vault Mode</button>
-      </div>
-      <div id="loginError" class="err"></div>
-    </form>
+<div id="auth" class="auth-screen">
+  <div class="auth-card">
+    <div class="logo-mark">MG</div>
+    <h1>MR.GIIBYE</h1>
+    <p class="tag">Make Money · Learn · Execute</p>
+    <p class="muted" style="font-size:13.5px;margin-bottom:16px">For people who are serious about earning online — and don’t know where to start.</p>
+    <input id="email" type="email" placeholder="Email" autocomplete="email">
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="btn" onclick="signIn()">Log In</button>
+    <button class="btn secondary" onclick="signUp()">Create Account</button>
+    <p id="authMsg" class="auth-msg muted"></p>
   </div>
 </div>
 
-<div id="appScreen" class="wrap hidden">
-  <div class="card between">
-    <div>
-      <div class="inline">
-        <span class="badge ok" id="sessionModeBadge">OWNER SESSION ACTIVE</span>
-        <span id="ownerEmailBadge" class="muted"></span>
+<div id="survey" class="survey-screen hidden">
+  <div class="survey-card">
+    <h2 id="surveyTitle">Entry Survey</h2>
+    <p class="lead" id="surveyLead">Answer honestly. Required to unlock the platform.</p>
+    <div id="stepAge" class="survey-step">
+      <div class="q">
+        <label>How old are you?</label>
+        <div class="opts" id="qAge">
+          <button type="button" class="chip" data-v="under16" onclick="pickAge(this)">Under 16</button>
+          <button type="button" class="chip" data-v="16-17" onclick="pickAge(this)">16–17</button>
+          <button type="button" class="chip" data-v="18-24" onclick="pickAge(this)">18–24</button>
+          <button type="button" class="chip" data-v="25+" onclick="pickAge(this)">25+</button>
+        </div>
       </div>
-      <h1 style="margin-top:10px;">Owner Vault Console</h1>
+      <button class="btn" onclick="goFromAge()">Continue</button>
     </div>
-    <div class="inline">
-      <button class="ghost" id="refreshBtn">Refresh All</button>
-      <button class="ghost" id="logoutBtn">Sign Out</button>
-    </div>
-  </div>
-
-  <div class="grid-4">
-    <div class="card kpi">
-      <div class="muted">All Accounts / Subs</div>
-      <div class="num" id="kpiTotalSubs">0</div>
-    </div>
-    <div class="card kpi">
-      <div class="muted">Active Premium</div>
-      <div class="num" id="kpiActiveSubs">0</div>
-    </div>
-    <div class="card kpi">
-      <div class="muted">Open Reports</div>
-      <div class="num" id="kpiOpenReports">0</div>
-    </div>
-    <div class="card kpi">
-      <div class="muted">Chat Messages</div>
-      <div class="num" id="kpiChatCount">0</div>
-    </div>
-  </div>
-
-  <div class="card" style="margin-bottom:14px;">
-    <div class="row">
-      <div style="flex:2; min-width:220px;">
-        <input id="searchBox" placeholder="Search email, name, user ID, plan, message text, or reason..." />
+    <div id="stepParents" class="survey-step hidden">
+      <div class="q">
+        <label>When you try to make money online, do your parents support you?</label>
+        <div class="opts" id="qFamily">
+          <button type="button" class="chip" data-v="yes" onclick="pickChip('qFamily', this)">Yes — they support me</button>
+          <button type="button" class="chip" data-v="no" onclick="pickChip('qFamily', this)">No — they don’t support or help</button>
+        </div>
       </div>
-      <div style="flex:1; min-width:170px;">
-        <select id="filterState">
-          <option value="all">All statuses</option>
-          <option value="active">Active</option>
-          <option value="registered">Registered</option>
-          <option value="pending_payment">Pending payment</option>
-          <option value="free">Free</option>
-          <option value="open">Open reports</option>
-          <option value="resolved">Resolved reports</option>
-          <option value="dismissed">Dismissed reports</option>
-          <option value="cancelled">Cancelled premium</option>
+      <button class="btn" onclick="goFromParents()">Continue</button>
+    </div>
+    <div id="stepWarrior" class="survey-step hidden">
+      <div class="q">
+        <label>Do you want to become a warrior who rises above everything — who does not quit when life gets hard?</label>
+        <div class="opts" id="qWarrior">
+          <button type="button" class="chip" data-v="yes" onclick="pickChip('qWarrior', this)">Yes — I will not quit</button>
+          <button type="button" class="chip" data-v="no" onclick="pickChip('qWarrior', this)">No</button>
+        </div>
+      </div>
+      <button class="btn" onclick="goFromWarrior()">Continue</button>
+    </div>
+    <div id="stepStory" class="survey-step hidden">
+      <p style="font-weight:800;margin-bottom:8px">MR.GIIBYE’s story</p>
+      <p class="muted" style="margin-bottom:10px">Even without family support, discipline and real skills compound. Promise yourself you never give up.</p>
+      <button class="btn" onclick="goFromStory()">I promise — continue</button>
+    </div>
+    <div id="stepExit" class="survey-step hidden" style="text-align:center">
+      <p style="margin-bottom:14px">If you want this path later, come back to MR.GIIBYE. <b>Bye.</b></p>
+      <button class="btn secondary" onclick="finishRefused()">Leave for now</button>
+    </div>
+    <div id="stepInterests" class="survey-step hidden">
+      <div class="q">
+        <label>What kind of money paths are you interested in? (pick one or more)</label>
+        <div class="opts" id="qInterests">
+          <button type="button" class="chip multi" data-v="trading" onclick="toggleInterest(this)">Trading</button>
+          <button type="button" class="chip multi" data-v="dropshipping" onclick="toggleInterest(this)">Dropshipping</button>
+          <button type="button" class="chip multi" data-v="shopify" onclick="toggleInterest(this)">Shopify</button>
+          <button type="button" class="chip multi" data-v="fiverr" onclick="toggleInterest(this)">Fiverr / Freelance</button>
+          <button type="button" class="chip multi" data-v="resell" onclick="toggleInterest(this)">Buy &amp; Resell</button>
+          <button type="button" class="chip multi" data-v="content" onclick="toggleInterest(this)">Content → Offers</button>
+        </div>
+      </div>
+      <button class="btn" onclick="finishSurveySuccess()">Enter MR.GIIBYE</button>
+    </div>
+    <p id="surveyMsg" class="auth-msg muted"></p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><span class="mark">MG</span><span>MR.GIIBYE</span></div>
+      <button class="btn secondary" style="width:auto;padding:8px 12px;font-size:12px" onclick="signOut()">Log out</button>
+    </div>
+
+    <nav class="side-nav">
+      <button data-nav="home" class="active" onclick="page('home')">Home</button>
+      <button data-nav="paths" onclick="page('paths')">Paths</button>
+      <button data-nav="wins" onclick="page('wins')">Wins</button>
+      <button data-nav="help" onclick="page('help')">Help</button>
+      <button data-nav="friends" onclick="page('friends')">Friends</button>
+      <button data-nav="media" onclick="page('media')">Media</button>
+      <button data-nav="premium" onclick="page('premium')">Premium</button>
+      <button data-nav="profile" onclick="page('profile')">Profile</button>
+      <button data-nav="settings" onclick="page('settings')">Settings</button>
+      <button data-nav="more" onclick="page('more')">More</button>
+    </nav>
+
+    <section id="home" class="page active">
+      <div id="ownerNoticeBanner" class="notice-banner hidden"></div>
+      <div class="hero">
+        <h2>Learn real ways to make money online.</h2>
+        <p>Structured income paths, 24h friend chat, community Wins &amp; Help, and verified tagged courses.</p>
+      </div>
+      <div class="stat-row" style="margin-bottom:14px">
+        <div class="stat"><div class="l">Your status</div><div class="v" id="homeSerious">—</div></div>
+        <div class="stat"><div class="l">Paths ready</div><div class="v" id="homePathCount">0</div></div>
+      </div>
+      <div class="panel">
+        <h3>Start here</h3>
+        <div class="grid cols-2" id="homePathPreview"></div>
+      </div>
+    </section>
+
+    <section id="wins" class="page">
+      <div class="page-title"><h1>Wins</h1></div>
+      <div class="panel">
+        <h3>Post a win</h3>
+        <textarea id="winText" maxlength="400" placeholder="What did you win today?" style="min-height:90px"></textarea>
+        <button class="btn" onclick="postWin()">Post win</button>
+        <p id="winMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
+      </div>
+      <div class="panel">
+        <h3>Community wins</h3>
+        <div id="winsList" class="friend-list"></div>
+      </div>
+    </section>
+
+    <section id="help" class="page">
+      <div class="page-title"><h1>Help</h1></div>
+      <div class="panel">
+        <h3>Ask for help</h3>
+        <select id="helpTag">
+          <option value="trading">Trading</option>
+          <option value="dropshipping">Dropshipping</option>
+          <option value="shopify">Shopify</option>
+          <option value="fiverr">Fiverr / Freelance</option>
+          <option value="resell">Buy &amp; Resell</option>
+          <option value="content">Content → Offers</option>
+          <option value="other">Other</option>
         </select>
+        <textarea id="helpText" maxlength="500" placeholder="What do you need help with?" style="min-height:100px"></textarea>
+        <button class="btn" onclick="postHelp()">Post question</button>
+        <p id="helpMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
       </div>
-    </div>
+      <div class="panel">
+        <h3>Open questions</h3>
+        <div id="helpList" class="friend-list"></div>
+      </div>
+    </section>
+
+    <section id="paths" class="page">
+      <div class="page-title"><h1>Money Paths</h1></div>
+      <div class="grid cols-2" id="pathsGrid"></div>
+    </section>
+
+    <section id="pathDetail" class="page">
+      <div class="page-title"><h1 id="pathDetailTitle">Path</h1></div>
+      <button class="btn secondary" style="width:auto;margin-bottom:12px" onclick="page('paths')">← Back to Paths</button>
+      <div id="pathDetailBody"></div>
+    </section>
+
+    <section id="media" class="page">
+      <div class="page-title"><h1>Media</h1><span id="mediaCount" class="rank-chip">0 items</span></div>
+      <div class="panel">
+        <h3>Publish course / media</h3>
+        <p class="muted" style="font-size:12.5px;margin-bottom:8px">Creator PRO ($10/mo) required. Tag must match the topic. Free courses allowed.</p>
+        <input id="mediaTitle" maxlength="100" placeholder="Course title (e.g. Trading Risk Rules 101)">
+        <select id="mediaCategory">
+          <option value="">Select required tag...</option>
+          <option value="trading">Trading</option>
+          <option value="dropshipping">Dropshipping</option>
+          <option value="shopify">Shopify</option>
+          <option value="fiverr">Fiverr / Freelance</option>
+          <option value="resell">Buy &amp; Resell</option>
+          <option value="content">Content → Offers</option>
+        </select>
+        <input id="mediaLink" maxlength="240" placeholder="Course link (Drive / Notion / URL)">
+        <input id="mediaPrice" maxlength="40" placeholder="Price (Free or e.g. $5)">
+        <textarea id="mediaSummary" maxlength="300" placeholder="What this course teaches (must match tag)" style="min-height:80px"></textarea>
+        <button class="btn" onclick="publishMedia()">Publish course</button>
+        <p id="mediaPublishMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
+      </div>
+      <div class="grid cols-2" id="mediaList"></div>
+    </section>
+
+    <section id="friends" class="page">
+      <div class="page-title"><h1>Friends</h1></div>
+      <div class="panel">
+        <h3>Your friends</h3>
+        <div class="friend-list" id="friendsList"></div>
+      </div>
+      <div class="panel">
+        <h3>Add friend</h3>
+        <input id="friendSearchInput" maxlength="60" placeholder="Search by name or email..." oninput="renderFriendSearch()">
+        <div class="friend-list" id="friendSearchResults" style="margin-top:10px"></div>
+      </div>
+      <div class="panel">
+        <h3>Chat</h3>
+        <p class="muted" style="font-size:12.5px;margin-bottom:8px">Photos &amp; videos auto-expire after <b>24 hours</b>.</p>
+        <select id="chatFriendSelect" onchange="renderChatThread()"></select>
+        <div class="chat-thread" id="chatThread"></div>
+        <textarea id="chatText" maxlength="500" placeholder="Message..." style="min-height:70px"></textarea>
+        <input id="chatMediaFile" class="file-input-hidden" type="file" accept="image/*,video/mp4,video/webm" onchange="syncFileName('chatMediaFile','chatMediaName')">
+        <div class="file-picker">
+          <label for="chatMediaFile" class="file-choose-btn">Photo / Video (24h)</label>
+          <span id="chatMediaName" class="file-name-text">No file</span>
+        </div>
+        <button class="btn" onclick="sendChat()">Send</button>
+      </div>
+    </section>
+
+    <section id="premium" class="page">
+      <div class="page-title"><h1>Premium</h1></div>
+      <div class="panel">
+        <h3>MR.GIIBYE PRO <span class="pro-badge">PRO</span></h3>
+        <div class="lesson-block">
+          <h4>$1 / year — Learner PRO</h4>
+          <p class="muted" style="font-size:13.5px">• Video banner on profile<br>• Unlock Trading lesson &amp; guides<br>• Under 18: same <b>$1 / year</b> special</p>
+        </div>
+        <div class="lesson-block">
+          <h4>$10 / month — Creator PRO</h4>
+          <p class="muted" style="font-size:13.5px">• Publish tagged courses in Media (Free or paid)<br>• Strict tag validation (Trading = Trading only)</p>
+        </div>
+        <div class="lesson-block" id="premiumPriceBox"></div>
+        <button class="btn" id="premiumBuyBtn" onclick="activatePremiumDemo('learner')">Get Learner PRO — $1 / year</button>
+        <button class="btn secondary" id="premiumCreatorBtn" onclick="activatePremiumDemo('creator')">Get Creator PRO — $10 / month</button>
+        <p id="premiumMsg" class="muted" style="margin-top:10px;font-size:13px"></p>
+      </div>
+    </section>
+
+    <section id="profile" class="page">
+      <div class="page-title"><h1>Profile</h1></div>
+      <div id="profileLivePreviewCard"></div>
+      <div class="panel">
+        <h3>Avatar &amp; Banner</h3>
+        <input id="avatarFile" class="file-input-hidden" type="file" accept="image/*" onchange="onAvatarPicked()">
+        <div class="file-picker">
+          <label for="avatarFile" class="file-choose-btn">Choose Avatar</label>
+          <span id="avatarFileName" class="file-name-text">No file chosen</span>
+        </div>
+        <input id="bannerFile" class="file-input-hidden" type="file" accept="image/*,video/mp4,video/webm" onchange="onBannerPicked()">
+        <div class="file-picker">
+          <label for="bannerFile" class="file-choose-btn">Choose Banner</label>
+          <span id="bannerFileName" class="file-name-text">No file chosen</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Identity</h3>
+        <input id="displayName" maxlength="40" placeholder="Display name" oninput="renderProfilePreview()">
+        <input id="customStatusInput" maxlength="60" placeholder="Status tag" oninput="renderProfilePreview()">
+        <textarea id="bio" maxlength="200" placeholder="Short bio" style="min-height:85px" oninput="renderProfilePreview()"></textarea>
+        <button class="btn" onclick="saveProfile()">Save Profile</button>
+        <p id="profileMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
+      </div>
+      <div class="panel">
+        <h3>Survey answers</h3>
+        <div id="profileSurveyBox" class="muted" style="font-size:13.5px">—</div>
+      </div>
+    </section>
+
+    <section id="settings" class="page">
+      <div class="page-title"><h1>Settings</h1></div>
+      <div class="panel">
+        <h3>Interface color</h3>
+        <div class="shine-line"></div>
+        <div class="theme-grid">
+          <button type="button" class="theme-btn" data-theme="gold" onclick="setTheme('gold')"><div class="theme-swatch" style="--a1:#d4af37;--a2:#f5e6a8"></div>Gold Wealth</button>
+          <button type="button" class="theme-btn" data-theme="cyber" onclick="setTheme('cyber')"><div class="theme-swatch" style="--a1:#22d3ee;--a2:#a5f3fc"></div>Cyber Future</button>
+          <button type="button" class="theme-btn" data-theme="platinum" onclick="setTheme('platinum')"><div class="theme-swatch" style="--a1:#c0c0c8;--a2:#ffffff"></div>Platinum</button>
+          <button type="button" class="theme-btn" data-theme="emerald" onclick="setTheme('emerald')"><div class="theme-swatch" style="--a1:#34d399;--a2:#a7f3d0"></div>Emerald</button>
+          <button type="button" class="theme-btn" data-theme="crimson" onclick="setTheme('crimson')"><div class="theme-swatch" style="--a1:#fb7185;--a2:#fecdd3"></div>Crimson</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Text size</h3>
+        <div class="shine-line"></div>
+        <div class="fs-grid">
+          <button type="button" class="fs-btn" data-fs="sm" onclick="setFontSize('sm')">S</button>
+          <button type="button" class="fs-btn" data-fs="md" onclick="setFontSize('md')">M</button>
+          <button type="button" class="fs-btn" data-fs="lg" onclick="setFontSize('lg')">L</button>
+          <button type="button" class="fs-btn" data-fs="xl" onclick="setFontSize('xl')">XL</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="more" class="page">
+      <div class="page-title"><h1>More</h1></div>
+      <div class="panel">
+        <h3>Quick sections</h3>
+        <div class="grid cols-2">
+          <button class="btn secondary" onclick="page('wins')">Wins</button>
+          <button class="btn secondary" onclick="page('help')">Help</button>
+          <button class="btn secondary" onclick="page('premium')">Premium</button>
+          <button class="btn secondary" onclick="page('profile')">Profile</button>
+          <button class="btn secondary" onclick="page('settings')">Settings</button>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <div class="card" style="margin-bottom:12px">
-    <div class="muted" style="line-height:1.55">
-      Status groups: <b>free</b> (not purchased) · <b>registered</b> · <b>pending_payment</b> · <b>active</b> (premium, 1-month countdown) · <b>cancelled</b>.
-      Use ★ Under-18 to watch younger members. Buttons sync to MR.GIIBYE Supabase tables when online.
-    </div>
-  </div>
-  <div class="tabs">
-    <button class="tab active" data-tab="subs">Accounts &amp; Subscriptions</button>
-    <button class="tab" data-tab="reports">User Reports</button>
-    <button class="tab" data-tab="chat">Community Chat</button>
-  </div>
-
-  <div id="viewSubs" class="card list"></div>
-  <div id="viewReports" class="card list hidden"></div>
-  <div id="viewChat" class="card hidden">
-    <form id="ownerMsgForm" style="display:grid; gap:10px; margin-bottom:16px;">
-      <textarea id="ownerMsgInput" placeholder="Post an official announcement or reply as Owner..."></textarea>
-      <div class="between">
-        <span class="muted">Posted to <code>chat_messages</code></span>
-        <button type="submit">Send Owner Message</button>
-      </div>
-    </form>
-    <div id="chatList" class="list"></div>
-  </div>
+  <nav class="bottom-nav" id="bottomNav">
+    <button data-nav="home" class="active" onclick="page('home')"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg>Home</button>
+    <button data-nav="paths" onclick="page('paths')"><svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>Paths</button>
+    <button data-nav="friends" onclick="page('friends')"><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-3-3"/><path d="M8 11a3 3 0 1 0-3-3"/><path d="M2 20a6 6 0 0 1 12 0"/><path d="M14 20a6 6 0 0 1 8-5.3"/></svg>Friends</button>
+    <button data-nav="media" onclick="page('media')"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 15l3-3 2 2 3-4"/></svg>Media</button>
+    <button data-nav="more" onclick="page('more')"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>More</button>
+  </nav>
 </div>
 
 <script>
 const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwdXNwbHVlaXJiZ2x4empybGRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NjU4ODksImV4cCI6MjExMTA0MTg4OX0.--UmJkSC4CHb8fCyT7vxNBLfEzuTnyCKsA_LICbnvpw";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
-const OWNER_EMAILS = ["thanhxuan1963ct@gmail.com"];
-const LOCAL_VAULT_KEY = "owner_vault_mrgiibye_cache_v1";
+const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const MEDIA_KEY = "mg_media_items_v1";
+const FRIENDS_KEY = "mg_friends_v1";
+const CHATS_KEY = "mg_chats_v1";
+const BLOCKED_KEY = "mg_blocked_v1";
+const WINS_KEY = "mg_wins_v1";
+const HELP_KEY = "mg_help_v1";
 
-let currentUser = null;
-let isOfflineMode = false;
-let accounts = [];
-let subs = [];
-let reports = [];
-let chats = [];
-let activeTab = "subs";
+let user = null;
+let data = {
+  name: "", bio: "", custom_status: "", survey: null, survey_done: false,
+  access_locked: false, ui_theme: "gold", ui_fs: "md",
+  pro_active: false, creator_pro: false, pro_until: null, pro_plan: null,
+  owner_note: "", starred_under18: false, avatar_data: "", banner_data: "", banner_type: "image"
+};
 
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-}[c]));
+const PATHS = [
+  { id: "fiverr", title: "Fiverr / Freelance", desc: "Sell skills. Start with one service people already pay for.", status: "shell", hasLesson: false },
+  { id: "dropshipping", title: "Dropshipping", desc: "Sell products without holding inventory. Focus on offers and traffic.", status: "shell", hasLesson: false },
+  { id: "shopify", title: "Shopify Store", desc: "Build a storefront, product pages, and checkout flow.", status: "shell", hasLesson: false },
+  { id: "trading", title: "Trading", desc: "Learn risk, charts, and systems — not gambling.", status: "ready", hasLesson: true },
+  { id: "resell", title: "Buy & Resell", desc: "Source underpriced items and sell where demand is higher.", status: "shell", hasLesson: false },
+  { id: "content", title: "Content → Offers", desc: "Build attention, then sell a product or service.", status: "shell", hasLesson: false }
+];
 
-function isOwner(user) {
-  const email = (user?.email || "").trim().toLowerCase();
-  return Boolean(email && OWNER_EMAILS.includes(email));
+const ALLOWED_COURSE_TAGS = ["trading", "dropshipping", "shopify", "fiverr", "resell", "content"];
+const TAG_LABELS = {
+  trading: "Trading", dropshipping: "Dropshipping", shopify: "Shopify",
+  fiverr: "Fiverr / Freelance", resell: "Buy & Resell", content: "Content → Offers"
+};
+
+const surveyState = { age: "", family: "", warrior: "", interests: [], refused: false };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isUnder18 = () => surveyState.age === "under16" || surveyState.age === "16-17";
+const isUserUnder18 = () => ["under16", "16-17"].includes(data.survey?.age || "");
+
+function showStep(id) {
+  document.querySelectorAll(".survey-step").forEach(s => s.classList.add("hidden"));
+  $(id)?.classList.remove("hidden");
+  if ($("surveyMsg")) $("surveyMsg").textContent = "";
+}
+function pickChip(groupId, btn) {
+  document.querySelectorAll(`#${groupId} .chip`).forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  const map = { qAge: "age", qFamily: "family", qWarrior: "warrior" };
+  if (map[groupId]) surveyState[map[groupId]] = btn.dataset.v;
+}
+function pickAge(btn) { pickChip("qAge", btn); }
+function toggleInterest(btn) {
+  const v = btn.dataset.v;
+  btn.classList.toggle("active");
+  surveyState.interests = btn.classList.contains("active")
+    ? [...new Set([...surveyState.interests, v])]
+    : surveyState.interests.filter(x => x !== v);
+}
+function goFromAge() {
+  if (!surveyState.age) return ($("surveyMsg").textContent = "Please select your age.");
+  showStep(isUnder18() ? "stepParents" : "stepInterests");
+}
+function goFromParents() {
+  if (!surveyState.family) return ($("surveyMsg").textContent = "Please answer about family support.");
+  showStep(surveyState.family === "yes" ? "stepInterests" : "stepWarrior");
+}
+function goFromWarrior() {
+  if (!surveyState.warrior) return ($("surveyMsg").textContent = "Please choose Yes or No.");
+  showStep(surveyState.warrior === "yes" ? "stepStory" : "stepExit");
+}
+function goFromStory() { showStep("stepInterests"); }
+async function finishRefused() {
+  data.survey = { age: surveyState.age, family: surveyState.family, warrior: "no", interests: [], refused: true };
+  data.survey_done = true; data.access_locked = true;
+  await saveUserData(); showAppLocked();
+}
+async function finishSurveySuccess() {
+  if (!surveyState.interests.length) return ($("surveyMsg").textContent = "Pick at least one money path.");
+  const under18 = isUnder18();
+  data.survey = {
+    age: surveyState.age,
+    family: surveyState.family || (under18 ? "" : "n/a"),
+    warrior: surveyState.warrior || "n/a",
+    interests: [...surveyState.interests],
+    refused: false
+  };
+  data.survey_done = true; data.access_locked = false;
+  if (under18 && !data.pro_active) {
+    const until = new Date(); until.setFullYear(until.getFullYear() + 1);
+    data.pro_active = true; data.pro_plan = "under18_1y"; data.pro_until = until.toISOString();
+  }
+  await saveUserData(); showApp();
 }
 
-function saveLocalCache() {
-  try {
-    localStorage.setItem(LOCAL_VAULT_KEY, JSON.stringify({
-      accounts, subs, reports, chats, savedAt: new Date().toISOString()
-    }));
-  } catch (_) {}
+function page(id) {
+  if (data.access_locked && id !== "home") { alert("Access is locked."); id = "home"; }
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  $(id)?.classList.add("active");
+  document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === id));
+  if (id === "media") renderMedia();
+  if (id === "profile") renderProfile();
+  if (id === "home" || id === "paths") renderPaths();
+  if (id === "settings") renderSettings();
+  if (id === "friends") renderFriendsPage();
+  if (id === "wins") renderWins();
+  if (id === "help") renderHelp();
+  if (id === "premium") renderPremiumBox();
 }
 
-function loadLocalCache() {
-  try {
-    const raw = localStorage.getItem(LOCAL_VAULT_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch (_) {
-    return null;
+function renderOwnerNotice() {
+  const el = $("ownerNoticeBanner");
+  if (!el) return;
+  if (data.owner_note) { el.classList.remove("hidden"); el.textContent = "Admin notice: " + data.owner_note; }
+  else el.classList.add("hidden");
+}
+
+function renderPaths() {
+  if ($("pathsGrid")) {
+    $("pathsGrid").innerHTML = PATHS.map(p => `
+      <div class="path-card" onclick="openPath('${p.id}')">
+        <div class="kicker">${p.hasLesson ? "Lesson" : "Path"}</div>
+        <h4>${esc(p.title)}${p.hasLesson ? '<span class="pro-badge">PRO</span>' : ""}</h4>
+        <p>${esc(p.desc)}</p>
+        <span class="soon">${p.hasLesson ? (hasActivePro() ? "Open lesson" : "PRO unlock") : "Structure ready"}</span>
+      </div>`).join("");
+  }
+  if ($("homePathPreview")) {
+    $("homePathPreview").innerHTML = PATHS.slice(0, 4).map(p => `
+      <div class="path-card" onclick="page('paths')"><div class="kicker">Path</div><h4>${esc(p.title)}</h4><p>${esc(p.desc)}</p></div>`).join("");
+  }
+  if ($("homePathCount")) $("homePathCount").textContent = String(PATHS.length);
+  if ($("homeSerious")) $("homeSerious").textContent = data.access_locked ? "Locked" : (hasActivePro() ? "PRO" : "Active");
+}
+
+function isProUnexpired() {
+  if (data.pro_until && new Date(data.pro_until).getTime() < Date.now()) {
+    data.pro_active = false; data.creator_pro = false; return false;
+  }
+  return !!(data.pro_active || data.creator_pro);
+}
+const hasActivePro = () => isProUnexpired();
+const hasCreatorPro = () => isProUnexpired() && !!data.creator_pro;
+
+function renderPremiumBox() {
+  const box = $("premiumPriceBox");
+  if (box) {
+    box.innerHTML = isUserUnder18()
+      ? `<h4>Under-18 special</h4><p class="muted" style="font-size:13.5px">Learner PRO: <b>$1 / year</b> · Creator PRO: <b>$10 / month</b></p>`
+      : `<h4>Your options</h4><p class="muted" style="font-size:13.5px">Learner PRO: <b>$1 / year</b> · Creator PRO: <b>$10 / month</b></p>`;
+  }
+  const active = isProUnexpired();
+  if ($("premiumBuyBtn")) {
+    $("premiumBuyBtn").disabled = active && !!data.pro_active;
+    $("premiumBuyBtn").textContent = active && data.pro_active ? "Learner PRO Active" : "Get Learner PRO — $1 / year";
+  }
+  if ($("premiumCreatorBtn")) {
+    $("premiumCreatorBtn").disabled = active && !!data.creator_pro;
+    $("premiumCreatorBtn").textContent = active && data.creator_pro ? "Creator PRO Active" : "Get Creator PRO — $10 / month";
+  }
+  if ($("premiumMsg")) {
+    const plans = [data.pro_active ? "Learner PRO" : "", data.creator_pro ? "Creator PRO $10/mo" : ""].filter(Boolean);
+    $("premiumMsg").textContent = plans.length
+      ? `${plans.join(" + ")}${data.pro_until ? " · until " + new Date(data.pro_until).toLocaleDateString() : ""}`
+      : "You are on Free.";
   }
 }
 
-async function checkSupabaseReachable() {
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 6000);
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
-      method: "GET",
-      headers: { apikey: SUPABASE_ANON_KEY },
-      signal: controller.signal
-    });
-    clearTimeout(timer);
-    return { ok: res.ok, status: res.status };
-  } catch (err) {
-    return { ok: false, error: err?.message || "Failed to fetch" };
-  }
-}
-
-async function showOwnerApp(user, offline = false) {
-  isOfflineMode = offline;
-  if (!offline && !isOwner(user)) {
-    await db.auth.signOut();
-    $("loginError").textContent = "Access denied: this account is not on the owner allowlist.";
-    return;
-  }
-  currentUser = user;
-  $("ownerEmailBadge").textContent = user.email;
-  $("sessionModeBadge").textContent = offline ? "OFFLINE VAULT MODE" : "OWNER SESSION ACTIVE";
-  $("loginScreen").classList.add("hidden");
-  $("appScreen").classList.remove("hidden");
-  await refreshAll();
-}
-
-function showLogin(msg = "") {
-  currentUser = null;
-  isOfflineMode = false;
-  $("appScreen").classList.add("hidden");
-  $("loginScreen").classList.remove("hidden");
-  $("loginError").textContent = msg;
-}
-
-$("testConnBtn").addEventListener("click", async () => {
-  $("loginError").textContent = "Testing connection to MR.GIIBYE Supabase...";
-  const diag = await checkSupabaseReachable();
-  if (diag.ok) {
-    $("loginError").textContent = `Connected to ${SUPABASE_URL} (${diag.status}). You can sign in now.`;
+async function activatePremiumDemo(plan) {
+  const until = new Date();
+  if (plan === "creator") {
+    until.setMonth(until.getMonth() + 1);
+    data.creator_pro = true; data.pro_active = true; data.pro_plan = "creator_10_mo";
   } else {
-    $("loginError").textContent =
-      `Cannot reach ${SUPABASE_URL} (${diag.error}). Check internet/DNS/VPN/AdGuard or click "Offline Vault Mode".`;
+    until.setFullYear(until.getFullYear() + 1);
+    data.pro_active = true; data.pro_plan = isUserUnder18() ? "under18_1y" : "learner_1y";
   }
-});
+  data.pro_until = until.toISOString();
+  await saveUserData();
+  await syncSubscriptionToSupabase();
+  renderPremiumBox();
+}
 
-$("offlineFallbackBtn").addEventListener("click", async () => {
-  const emailVal = ($("email").value || OWNER_EMAILS[0]).trim().toLowerCase();
-  const passVal = ($("password").value || "");
-  if (!OWNER_EMAILS.includes(emailVal)) {
-    $("loginError").textContent = "Only authorized owner email can enter Offline Vault Mode.";
-    return;
-  }
-  if (passVal !== "15062012") {
-    $("loginError").textContent = "Wrong password for owner offline mode.";
-    return;
-  }
-  await showOwnerApp({ id: "local-owner", email: emailVal }, true);
-});
-
-$("loginForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const btn = $("loginSubmitBtn");
-  btn.disabled = true;
-  btn.textContent = "Signing in...";
-  $("loginError").textContent = "";
-
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
+async function syncSubscriptionToSupabase() {
+  if (!user) return;
   try {
-    const { data, error } = await db.auth.signInWithPassword({ email, password });
-    if (error) {
-      const isNet = /fetch|network|abort/i.test(error.message || "");
-      $("loginError").textContent = isNet
-        ? `Failed to fetch Supabase Auth (${SUPABASE_URL}). Check connection/DNS or use "Offline Vault Mode".`
-        : error.message;
-      btn.disabled = false;
-      btn.textContent = "Unlock Owner Console";
-      return;
-    }
-    await showOwnerApp(data.user, false);
-  } catch (err) {
-    $("loginError").textContent =
-      `Failed to fetch (${err?.message || "Network error"}). Check connection to ${SUPABASE_URL} or use "Offline Vault Mode".`;
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Unlock Owner Console";
-  }
-});
-
-$("logoutBtn").addEventListener("click", async () => {
-  if (!isOfflineMode) {
-    try { await db.auth.signOut(); } catch (_) {}
-  }
-  showLogin();
-});
-
-$("refreshBtn").addEventListener("click", refreshAll);
-$("searchBox").addEventListener("input", renderActiveTab);
-$("filterState").addEventListener("change", renderActiveTab);
-
-document.querySelectorAll(".tab").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    activeTab = btn.dataset.tab;
-    $("viewSubs").classList.toggle("hidden", activeTab !== "subs");
-    $("viewReports").classList.toggle("hidden", activeTab !== "reports");
-    $("viewChat").classList.toggle("hidden", activeTab !== "chat");
-    renderActiveTab();
-  });
-});
-
-async function refreshAll() {
-  if (isOfflineMode) {
-    const cached = loadLocalCache();
-    accounts = cached?.accounts || [];
-    subs = cached?.subs || [];
-    reports = cached?.reports || [];
-    chats = cached?.chats || [];
-    updateKPIs();
-    renderActiveTab();
-    return;
-  }
-  await Promise.all([loadAccountsAndSubs(), loadReports(), loadChats()]);
-  saveLocalCache();
-  updateKPIs();
-  renderActiveTab();
+    await db.from("pro_subscriptions").upsert({
+      user_id: user.id,
+      email: user.email,
+      plan: data.pro_plan || "free",
+      status: isProUnexpired() ? "active" : "cancelled",
+      under_18: isUserUnder18(),
+      starred: !!data.starred_under18,
+      expires_at: data.pro_until,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+  } catch (e) { console.warn(e); }
 }
 
-function updateKPIs() {
-  $("kpiTotalSubs").textContent = accounts.length;
-  $("kpiActiveSubs").textContent = accounts.filter(r => r.status === "active").length;
-  $("kpiOpenReports").textContent = reports.filter(r => (r.status || "open") === "open").length;
-  $("kpiChatCount").textContent = chats.length;
-}
-
-async function loadAccountsAndSubs() {
-  const [proSubRes, subRes, userDataRes] = await Promise.all([
-    db.from("pro_subscriptions").select("*").order("updated_at", { ascending: false }).limit(1000),
-    db.from("subscriptions").select("*").order("created_at", { ascending: false }).limit(1000),
-    db.from("user_data").select("user_id, data, updated_at").limit(1000)
-  ]);
-
-  const proRows = proSubRes.error ? [] : (proSubRes.data || []);
-  subs = subRes.error ? [] : (subRes.data || []);
-  const udRows = userDataRes.error ? [] : (userDataRes.data || []);
-
-  const byKey = new Map();
-
-  for (const r of proRows) {
-    const key = r.user_id || (r.user_email || "").trim().toLowerCase() || String(r.id);
-    byKey.set(key, {
-      key,
-      user_id: r.user_id || "",
-      email: r.user_email || "",
-      display_name: r.user_name || "",
-      plan: r.plan_price || (Number(r.amount_usd) === 3 ? "$3/month" : "$1/month"),
-      amount_usd: Number(r.amount_usd) || (String(r.plan_price || "").includes("3") ? 3 : 1),
-      status: r.status || "registered",
-      created_at: r.updated_at || r.created_at || "",
-      expires_at: r.expires_at || "",
-      under18: !!(r.under18 || r.is_under18)
-    });
-  }
-
-  for (const r of subs) {
-    const key = r.user_id || (r.email || "").trim().toLowerCase() || String(r.id);
-    const prev = byKey.get(key);
-    const amt = Number(r.amount_usd) || (String(r.plan_price || r.plan || "").includes("3") ? 3 : 1);
-    const planLabel = r.plan_price || r.plan || (amt === 3 ? "$3/month" : "$1/month");
-    byKey.set(key, {
-      key,
-      user_id: r.user_id || prev?.user_id || "",
-      email: r.email || prev?.email || "",
-      display_name: prev?.display_name || "",
-      plan: r.status === "active" ? planLabel : (prev?.plan || planLabel),
-      amount_usd: r.status === "active" ? amt : (prev?.amount_usd || amt),
-      status: r.status === "active" ? "active" : (prev?.status || r.status || "pending_payment"),
-      created_at: r.updated_at || r.created_at || prev?.created_at || ""
-    });
-  }
-
-  for (const u of udRows) {
-    const uid = u.user_id;
-    if (!uid) continue;
-    const d = u.data || {};
-    const profileEmail = (d.email || d.userEmail || "").trim();
-    const profileName = (d.name || d.username || "").trim();
-    const existing = byKey.get(uid) || (profileEmail ? byKey.get(profileEmail.toLowerCase()) : null);
-
-    if (existing) {
-      if (!existing.email && profileEmail) existing.email = profileEmail;
-      if (!existing.display_name && profileName) existing.display_name = profileName;
-      if (!existing.user_id) existing.user_id = uid;
-      if (!existing.created_at && u.updated_at) existing.created_at = u.updated_at;
-    } else {
-      byKey.set(uid, {
-        key: uid,
-        user_id: uid,
-        email: profileEmail,
-        display_name: profileName,
-        plan: "Free Account",
-        amount_usd: 0,
-        status: "free",
-        created_at: u.updated_at || ""
-      });
-    }
-  }
-
-  accounts = Array.from(byKey.values()).sort((a, b) => {
-    const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
-    const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
-    return tb - ta;
-  });
-
-  updateKPIs();
-  renderSubs();
-}
-
-function getFilteredAccounts() {
-  const q = ($("searchBox")?.value || "").trim().toLowerCase();
-  const st = $("filterState")?.value || "all";
-  return accounts.filter(r => {
-    const matchState = st === "all" || r.status === st;
-    const matchQuery = !q ||
-      (r.email || "").toLowerCase().includes(q) ||
-      (r.display_name || "").toLowerCase().includes(q) ||
-      (r.user_id || "").toLowerCase().includes(q) ||
-      (r.plan || "").toLowerCase().includes(q);
-    return matchState && matchQuery;
-  });
-}
-
-function daysLeftFrom(iso) {
-  if (!iso) return null;
-  const end = new Date(iso).getTime();
-  if (!end) return null;
-  const diff = end - Date.now();
-  return Math.ceil(diff / (1000 * 60 * 60 * 24));
-}
-
-function renderSubs() {
-  const filtered = getFilteredAccounts();
-  const stars = JSON.parse(localStorage.getItem("owner_starred_under18") || "{}");
-
-  $("viewSubs").innerHTML = filtered.map((r, idx) => {
-    const primaryLabel = r.email || r.display_name || r.user_id;
-    const secondaryParts = [];
-    if (r.display_name && r.email) secondaryParts.push(r.display_name);
-    if (r.user_id && (r.email || r.display_name)) secondaryParts.push("ID: " + (r.user_id.slice(0, 8) + "…"));
-    secondaryParts.push(r.plan || "Free Account");
-    if (r.created_at) secondaryParts.push(new Date(r.created_at).toLocaleString());
-
-    const isActive = r.status === "active";
-    const is1Active = isActive && Number(r.amount_usd) === 1;
-    const is3Active = isActive && Number(r.amount_usd) >= 3;
-    const expires = r.expires_at || r.pro_until || "";
-    let countdown = "";
-    if (isActive && expires) {
-      const d = daysLeftFrom(expires);
-      if (d !== null) countdown = d > 0 ? `${d} day(s) left in cycle` : "Expired / renew due";
-    } else if (isActive) {
-      countdown = "1-month cycle (set on activate)";
-    }
-    const under18 = !!(r.under18 || r.is_under18);
-    const starred = !!(stars[r.key] || stars[r.user_id] || stars[r.email]);
-
-    return `
-      <div class="data-row">
-        <div style="flex:1;min-width:200px">
-          <div class="inline" style="margin-bottom:4px">
-            <b>${esc(primaryLabel)}</b>
-            ${under18 ? `<span class="badge warn">UNDER 18</span>` : ""}
-            ${starred ? `<span class="badge ok">★ WATCH</span>` : ""}
-          </div>
-          <div class="muted">${esc(secondaryParts.join(" · "))}</div>
-          ${countdown ? `<div class="muted" style="margin-top:4px">⏱ ${esc(countdown)}</div>` : ""}
-        </div>
-        <div class="inline">
-          <span class="badge ${isActive ? "ok" : ""}">${esc(isActive ? `ACTIVE ${r.plan}` : r.status)}</span>
-          <button onclick="activateTier(${idx}, 1)">${is1Active ? "$1 Active" : "Premium $1"}</button>
-          <button onclick="activateTier(${idx}, 3)">${is3Active ? "$3 Active" : "Premium $3"}</button>
-          <button class="ghost" onclick="setAccountPending(${idx})">Pending pay</button>
-          <button class="ghost" onclick="cancelPremium(${idx})">Cancel PRO</button>
-          <button class="ghost" onclick="toggleStarUnder18(${idx})">${starred ? "Unstar" : "★ Under-18"}</button>
-          <button class="subtle-solid" onclick="sendPayReminder(${idx})">Msg: pay due</button>
-        </div>
-      </div>
-    `;
-  }).join("") || `<p class="muted">No matching accounts found. (${esc(currentUser?.email || "")})</p>`;
-}
-
-function toggleStarUnder18(idx) {
-  const acc = getFilteredAccounts()[idx];
-  if (!acc) return;
-  const stars = JSON.parse(localStorage.getItem("owner_starred_under18") || "{}");
-  const key = acc.key || acc.user_id || acc.email;
-  if (stars[key]) delete stars[key];
-  else stars[key] = { at: new Date().toISOString(), under18: true };
-  localStorage.setItem("owner_starred_under18", JSON.stringify(stars));
-  renderSubs();
-}
-
-async function cancelPremium(idx) {
-  const acc = getFilteredAccounts()[idx];
-  if (!acc) return;
-  if (!confirm("Cancel premium for this user?")) return;
-  const now = new Date().toISOString();
-  if (isOfflineMode) {
-    acc.status = "cancelled";
-    acc.plan = "Cancelled";
-    acc.amount_usd = 0;
-    saveLocalCache();
-    updateKPIs();
-    renderSubs();
-    return;
-  }
-  if (acc.user_id) {
-    await db.from("pro_subscriptions").update({ status: "cancelled", updated_at: now }).eq("user_id", acc.user_id);
-  }
-  const matchedSub = subs.find(s =>
-    (acc.user_id && s.user_id === acc.user_id) ||
-    (acc.email && (s.email || "").toLowerCase() === acc.email.toLowerCase())
-  );
-  if (matchedSub) {
-    await db.from("subscriptions").update({ status: "cancelled", updated_at: now }).eq("id", matchedSub.id);
-  }
-  await loadAccountsAndSubs();
-  saveLocalCache();
-}
-
-async function sendPayReminder(idx) {
-  const acc = getFilteredAccounts()[idx];
-  if (!acc) return;
-  const msg = `MR.GIIBYE Owner notice: Your premium payment is due. Please complete payment to keep PRO access active. Account: ${acc.email || acc.display_name || acc.user_id}`;
-  if (isOfflineMode) {
-    chats.unshift({
-      id: "local-" + Date.now(),
-      user_id: currentUser.id,
-      sender_name: "Owner",
-      sender_email: currentUser.email,
-      message: msg,
-      target: acc.email || acc.user_id,
-      created_at: new Date().toISOString()
-    });
-    saveLocalCache();
-    updateKPIs();
-    alert("Payment reminder saved to chat log (offline).");
-    return;
-  }
-  const { error } = await db.from("chat_messages").insert({
-    user_id: currentUser.id,
-    sender_name: "Owner",
-    sender_email: currentUser.email,
-    message: msg
-  });
-  if (error) return alert(error.message);
-  alert("Payment reminder posted to community chat.");
-  await refreshAll();
-}
-
-async function activateTier(idx, tierUsd) {
-  const acc = getFilteredAccounts()[idx];
-  if (!acc) return;
-
-  const now = new Date().toISOString();
-  const planLabel = tierUsd === 3 ? "$3/month" : "$1/month";
-
-  if (isOfflineMode) {
-    const exp = new Date();
-    exp.setMonth(exp.getMonth() + 1);
-    acc.plan = planLabel;
-    acc.amount_usd = tierUsd;
-    acc.status = "active";
-    acc.created_at = now;
-    acc.expires_at = exp.toISOString();
-    saveLocalCache();
-    updateKPIs();
-    renderSubs();
-    return;
-  }
-
-  if (acc.user_id) {
-    const { error: proErr } = await db
-      .from("pro_subscriptions")
-      .upsert({
-        user_id: acc.user_id,
-        user_email: acc.email || null,
-        user_name: acc.display_name || (acc.email ? acc.email.split("@")[0] : "Member"),
-        plan_price: planLabel,
-        amount_usd: tierUsd,
-        status: "active",
-        expires_at: new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString(),
-        updated_at: now
-      }, { onConflict: "user_id" });
-
-    if (proErr) {
-      alert("Activate pro_subscriptions failed: " + proErr.message);
-      return;
-    }
-  }
-
-  const matchedSub = subs.find(s =>
-    (acc.user_id && s.user_id === acc.user_id) ||
-    (acc.email && (s.email || "").toLowerCase() === acc.email.toLowerCase())
-  );
-
-  if (matchedSub) {
-    await db
-      .from("subscriptions")
-      .update({ plan_price: planLabel, amount_usd: tierUsd, status: "active", updated_at: now })
-      .eq("id", matchedSub.id);
+function openPath(pathId) {
+  const p = PATHS.find(x => x.id === pathId);
+  if (!p) return;
+  $("pathDetailTitle").textContent = p.title;
+  if (!p.hasLesson) {
+    $("pathDetailBody").innerHTML = `<div class="panel"><p class="muted">Structure ready. Full lesson coming soon.</p></div>`;
+  } else if (!hasActivePro()) {
+    $("pathDetailBody").innerHTML = `<div class="panel" style="text-align:center"><h3>PRO lesson</h3><p class="muted" style="margin:8px 0 14px">Unlock Trading with Learner PRO ($1/year).</p><button class="btn" onclick="page('premium')">Get PRO</button></div>`;
   } else {
-    await db.from("subscriptions").insert({
-      user_id: acc.user_id || null,
-      email: acc.email || null,
-      plan_price: planLabel,
-      amount_usd: tierUsd,
-      status: "active",
-      created_at: now,
-      updated_at: now
-    });
+    $("pathDetailBody").innerHTML = `
+      <div class="panel"><h3>Trading — short, clear, real</h3><p class="muted">Survive first, profit second.</p></div>
+      <div class="lesson-block"><h4>1. Leverage (liều)</h4><p class="muted">10x leverage means a 10% move against you can wipe your position.</p><div class="lesson-illus">$100 × 10x = $1,000 exposure · −10% = −$100</div></div>
+      <div class="lesson-block"><h4>2. Anti-loss rules</h4><p class="muted">• Risk 0.5–1% per trade<br>• Always set stop loss before entry<br>• Never revenge-trade after losses</p><div class="lesson-illus">STOP LOSS FIRST · JOURNAL EVERY TRADE</div></div>`;
   }
-
-  await loadAccountsAndSubs();
-  saveLocalCache();
+  page("pathDetail");
 }
 
-async function setAccountPending(idx) {
-  const acc = getFilteredAccounts()[idx];
-  if (!acc) return;
-  const now = new Date().toISOString();
-
-  if (isOfflineMode) {
-    acc.status = "pending_payment";
-    acc.created_at = now;
-    saveLocalCache();
-    updateKPIs();
-    renderSubs();
-    return;
-  }
-
-  if (acc.user_id) {
-    await db
-      .from("pro_subscriptions")
-      .update({ status: "registered", updated_at: now })
-      .eq("user_id", acc.user_id);
-  }
-
-  const matchedSub = subs.find(s =>
-    (acc.user_id && s.user_id === acc.user_id) ||
-    (acc.email && (s.email || "").toLowerCase() === acc.email.toLowerCase())
-  );
-
-  if (matchedSub) {
-    await db
-      .from("subscriptions")
-      .update({ status: "pending_payment", updated_at: now })
-      .eq("id", matchedSub.id);
-  }
-
-  await loadAccountsAndSubs();
-  saveLocalCache();
-}
-
-async function loadReports() {
-  const { data, error } = await db
-    .from("reports")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(500);
-  if (error) {
-    $("viewReports").innerHTML = `<p class="err">Reports query error: ${esc(error.message)}</p>`;
-    return;
-  }
-  reports = data || [];
-}
-
-async function setReportStatus(id, status) {
-  if (isOfflineMode) {
-    const target = reports.find(r => String(r.id) === String(id));
-    if (target) target.status = status;
-    saveLocalCache();
-    updateKPIs();
-    renderReports();
-    return;
-  }
-  const { error } = await db.from("reports").update({ status }).eq("id", id);
-  if (error) return alert(error.message);
-  await refreshAll();
-}
-
-function renderReports() {
-  const q = $("searchBox").value.trim().toLowerCase();
-  const st = $("filterState").value;
-  const filtered = reports.filter(r => {
-    const cur = r.status || "open";
-    const okState = st === "all" || !["open", "resolved", "dismissed"].includes(st) || cur === st;
-    const okQ = !q || JSON.stringify(r).toLowerCase().includes(q);
-    return okState && okQ;
-  });
-
-  $("viewReports").innerHTML = filtered.length ? filtered.map(r => `
-    <div class="item">
-      <div class="between">
-        <div>
-          <span class="badge ${(r.status || "open") === "open" ? "warn" : "ok"}">${esc(r.status || "open")}</span>
-          <strong style="margin-left:8px;">${esc(r.reason || r.category || "Report")}</strong>
-        </div>
-        <span class="muted">${r.created_at ? new Date(r.created_at).toLocaleString() : ""}</span>
+function readLocalMedia() { try { return JSON.parse(localStorage.getItem(MEDIA_KEY) || "[]"); } catch { return []; } }
+function writeLocalMedia(v) { localStorage.setItem(MEDIA_KEY, JSON.stringify(v || [])); }
+function renderMedia() {
+  const list = readLocalMedia();
+  if ($("mediaCount")) $("mediaCount").textContent = list.length + " items";
+  if (!$("mediaList")) return;
+  $("mediaList").innerHTML = list.length ? list.map((item, idx) => `
+    <div class="media-card">
+      <h4>${esc(item.title)} <span class="pro-badge">COURSE</span></h4>
+      <div class="media-meta">Tag: <b>${esc(item.category_label)}</b> · ${esc(item.author)} · ${esc(item.price)}</div>
+      <p class="muted" style="font-size:12.5px;margin:6px 0">${esc(item.summary || "")}</p>
+      <div style="display:flex;gap:8px">
+        <button class="btn" style="margin:0" onclick="window.open('${esc(item.link)}','_blank','noopener')">Open</button>
+        ${item.author_id === user?.id ? `<button class="btn secondary" style="margin:0" onclick="deleteMedia(${idx})">Delete</button>` : ""}
       </div>
-      <div class="msg-body">${esc(r.details || r.message || r.target_id || JSON.stringify(r))}</div>
-      <div class="inline">
-        <button onclick="setReportStatus('${esc(r.id)}','resolved')">Mark Resolved</button>
-        <button class="ghost" onclick="setReportStatus('${esc(r.id)}','dismissed')">Dismiss</button>
-        <button class="ghost" onclick="setReportStatus('${esc(r.id)}','open')">Reopen</button>
-      </div>
-    </div>
-  `).join("") : `<p class="muted">No matching reports.</p>`;
+    </div>`).join("") : `<div class="empty">No courses yet.</div>`;
 }
-
-async function loadChats() {
-  const { data, error } = await db
-    .from("chat_messages")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(300);
-  if (error) {
-    $("chatList").innerHTML = `<p class="err">Chat query error: ${esc(error.message)}</p>`;
-    return;
+function publishMedia() {
+  if (!hasCreatorPro()) { alert("Creator PRO ($10/month) required to publish courses."); return page("premium"); }
+  const title = ($("mediaTitle")?.value || "").trim();
+  const category = ($("mediaCategory")?.value || "").trim().toLowerCase();
+  const link = ($("mediaLink")?.value || "").trim();
+  const price = ($("mediaPrice")?.value || "").trim() || "Free";
+  const summary = ($("mediaSummary")?.value || "").trim();
+  if (!title || !link || !ALLOWED_COURSE_TAGS.includes(category) || !summary) {
+    return ($("mediaPublishMsg").textContent = "Fill title, valid tag, link, and summary.");
   }
-  chats = data || [];
-}
-
-async function deleteChat(id) {
-  if (!confirm("Delete this chat message permanently?")) return;
-  if (isOfflineMode) {
-    chats = chats.filter(m => String(m.id) !== String(id));
-    saveLocalCache();
-    updateKPIs();
-    renderChats();
-    return;
+  const keywordMap = {
+    trading: ["trad", "forex", "chart", "risk", "lever", "candle"],
+    dropshipping: ["dropship", "supplier", "order", "product", "ads"],
+    shopify: ["shopify", "store", "checkout"],
+    fiverr: ["fiverr", "freelance", "gig", "client"],
+    resell: ["resell", "flip", "buy", "sell", "source"],
+    content: ["content", "video", "tiktok", "audience", "offer"]
+  };
+  const blob = (title + " " + summary).toLowerCase();
+  if (!keywordMap[category].some(k => blob.includes(k))) {
+    return ($("mediaPublishMsg").textContent = "Tag mismatch: content must match " + TAG_LABELS[category]);
   }
-  const { error } = await db.from("chat_messages").delete().eq("id", id);
-  if (error) return alert(error.message);
-  await refreshAll();
+  const list = readLocalMedia();
+  list.unshift({ id: "m_" + Date.now(), title, category, category_label: TAG_LABELS[category], link, price, summary, author: data.name || user?.email?.split("@")[0] || "Member", author_id: user?.id || null });
+  writeLocalMedia(list);
+  $("mediaTitle").value = $("mediaLink").value = $("mediaPrice").value = $("mediaSummary").value = "";
+  $("mediaCategory").value = "";
+  $("mediaPublishMsg").textContent = "Published under " + TAG_LABELS[category];
+  renderMedia();
 }
+function deleteMedia(idx) { const list = readLocalMedia(); list.splice(idx, 1); writeLocalMedia(list); renderMedia(); }
 
-$("ownerMsgForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const text = $("ownerMsgInput").value.trim();
-  if (!text || !currentUser) return;
-  if (isOfflineMode) {
-    chats.unshift({
-      id: "local-" + Date.now(),
-      user_id: currentUser.id,
-      sender_name: "Owner",
-      sender_email: currentUser.email,
-      message: text,
-      created_at: new Date().toISOString()
-    });
-    $("ownerMsgInput").value = "";
-    saveLocalCache();
-    updateKPIs();
-    renderChats();
-    return;
-  }
-  const { error } = await db.from("chat_messages").insert({
-    user_id: currentUser.id,
-    sender_name: "Owner",
-    sender_email: currentUser.email,
-    message: text
-  });
-  if (error) return alert(error.message);
-  $("ownerMsgInput").value = "";
-  await refreshAll();
-});
-
-function renderChats() {
-  const q = $("searchBox").value.trim().toLowerCase();
-  const filtered = chats.filter(m => !q || JSON.stringify(m).toLowerCase().includes(q));
-  $("chatList").innerHTML = filtered.length ? filtered.map(m => `
-    <div class="item">
-      <div class="between">
-        <div>
-          <strong>${esc(m.sender_name || m.sender_email || m.user_id || "Member")}</strong>
-          <span class="muted" style="margin-left:8px;">${m.created_at ? new Date(m.created_at).toLocaleString() : ""}</span>
-        </div>
-        <button class="bad" onclick="deleteChat('${esc(m.id)}')">Delete</button>
-      </div>
-      <div class="msg-body">${esc(m.message || m.text || m.content || "")}</div>
-    </div>
-  `).join("") : `<p class="muted">No chat messages.</p>`;
-}
-
-function renderActiveTab() {
-  if (activeTab === "subs") renderSubs();
-  if (activeTab === "reports") renderReports();
-  if (activeTab === "chat") renderChats();
-}
-
-db.auth.onAuthStateChange(async (_event, session) => {
-  if (session?.user) await showOwnerApp(session.user, false);
-  else if (!isOfflineMode) showLogin();
-});
-
-(async () => {
+function readFriends() {
   try {
-    const { data: { session } } = await db.auth.getSession();
-    if (session?.user) await showOwnerApp(session.user, false);
-    else showLogin();
-  } catch (_) {
-    showLogin();
+    const raw = JSON.parse(localStorage.getItem(FRIENDS_KEY + "_" + (user?.id || "x")) || "[]");
+    return raw.filter(f => (f.email || "").toLowerCase() !== "alex@demo.com");
+  } catch { return []; }
+}
+const writeFriends = v => localStorage.setItem(FRIENDS_KEY + "_" + (user?.id || "x"), JSON.stringify(v || []));
+const readBlocked = () => { try { return JSON.parse(localStorage.getItem(BLOCKED_KEY + "_" + (user?.id || "x")) || "[]"); } catch { return []; } };
+const writeBlocked = v => localStorage.setItem(BLOCKED_KEY + "_" + (user?.id || "x"), JSON.stringify(v || []));
+const readChats = () => { try { return JSON.parse(localStorage.getItem(CHATS_KEY + "_" + (user?.id || "x")) || "{}"); } catch { return {}; } };
+const writeChats = v => localStorage.setItem(CHATS_KEY + "_" + (user?.id || "x"), JSON.stringify(v || {}));
+
+function renderFriendSearch() {
+  const q = ($("friendSearchInput")?.value || "").trim().toLowerCase();
+  const box = $("friendSearchResults");
+  if (!box) return;
+  if (!q) return (box.innerHTML = `<p class="muted" style="font-size:13px">Search by name or email to add real friends.</p>`);
+  const exists = readFriends().some(f => (f.email || "").toLowerCase() === q || (f.name || "").toLowerCase() === q);
+  box.innerHTML = `<div class="friend-row"><div><b>${esc(q)}</b></div>${exists ? `<span class="muted">Added</span>` : `<button class="btn" style="width:auto;margin:0;padding:8px 12px" onclick="addFriend('u_'+Date.now(),'${esc(q)}','${esc(q.includes('@')?q:'')}')">Add</button>`}</div>`;
+}
+function addFriend(id, name, email) {
+  const list = readFriends();
+  if (!list.some(f => f.id === id)) { list.push({ id, name, email }); writeFriends(list); }
+  renderFriendsPage();
+}
+function toggleFriendMenu(id) {
+  const el = $("fmenu_" + id);
+  document.querySelectorAll(".friend-menu").forEach(m => { if (m !== el) m.classList.add("hidden"); });
+  el?.classList.toggle("hidden");
+}
+function unfriend(id) { writeFriends(readFriends().filter(f => f.id !== id)); renderFriendsPage(); }
+function toggleBlock(id) {
+  let b = readBlocked();
+  b = b.includes(id) ? b.filter(x => x !== id) : [...b, id];
+  writeBlocked(b); renderFriendsPage();
+}
+function renderFriendsPage() {
+  renderFriendSearch();
+  const list = readFriends(), blocked = readBlocked();
+  if ($("friendsList")) {
+    $("friendsList").innerHTML = list.length ? list.map(f => {
+      const isB = blocked.includes(f.id);
+      return `<div class="friend-row">
+        <div><b>${esc(f.name)} ${isB ? '<span class="pro-badge">BLOCKED</span>' : ""}</b><div class="muted" style="font-size:12px">${esc(f.email || "")}</div></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn secondary" style="width:auto;margin:0;padding:8px 12px" ${isB ? "disabled" : ""} onclick="openChatWith('${esc(f.id)}')">Chat</button>
+          <button class="btn secondary" style="width:auto;margin:0;padding:8px 10px" onclick="toggleFriendMenu('${esc(f.id)}')">...</button>
+        </div>
+        <div id="fmenu_${esc(f.id)}" class="friend-menu hidden">
+          <button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="unfriend('${esc(f.id)}')">Unfriend</button>
+          <button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="toggleBlock('${esc(f.id)}')">${isB ? "Unblock" : "Block"}</button>
+        </div>
+      </div>`;
+    }).join("") : `<p class="muted">No friends yet.</p>`;
   }
+  const sel = $("chatFriendSelect");
+  if (sel) {
+    const avail = list.filter(f => !blocked.includes(f.id));
+    sel.innerHTML = avail.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("") || `<option value="">No available friends</option>`;
+  }
+  renderChatThread();
+}
+function openChatWith(id) { $("chatFriendSelect").value = id; page("friends"); renderChatThread(); }
+function purgeExpiredMedia(msgs) {
+  const now = Date.now();
+  return (msgs || []).map(m => (m.media && m.media_expires && new Date(m.media_expires).getTime() < now)
+    ? { ...m, media: null, media_type: null, media_expired: true } : m);
+}
+function renderChatThread() {
+  const fid = $("chatFriendSelect")?.value, box = $("chatThread");
+  if (!box) return;
+  if (!fid) return (box.innerHTML = `<p class="muted">Select a friend</p>`);
+  const chats = readChats();
+  const msgs = purgeExpiredMedia(chats[fid] || []);
+  chats[fid] = msgs; writeChats(chats);
+  box.innerHTML = msgs.length ? msgs.map(m => `
+    <div class="chat-msg ${m.mine ? "mine" : ""}">
+      <div class="meta">${m.mine ? "You" : "Friend"} · ${new Date(m.at).toLocaleString()}</div>
+      <div>${esc(m.text || "")}</div>
+      ${m.media && !m.media_expired ? (m.media_type === "video" ? `<video src="${m.media}" controls playsinline></video>` : `<img src="${m.media}" alt="media">`) : ""}
+      ${m.media_expired ? `<div class="ephemeral">Media expired (24h)</div>` : (m.media ? `<div class="ephemeral">Expires ${new Date(m.media_expires).toLocaleString()}</div>` : "")}
+    </div>`).join("") : `<p class="muted">No messages yet</p>`;
+  box.scrollTop = box.scrollHeight;
+}
+function sendChat() {
+  const fid = $("chatFriendSelect")?.value;
+  if (!fid || readBlocked().includes(fid)) return;
+  const textMsg = ($("chatText")?.value || "").trim();
+  const file = $("chatMediaFile")?.files?.[0];
+  if (!textMsg && !file) return;
+  const push = (media, mediaType) => {
+    const chats = readChats();
+    chats[fid] = chats[fid] || [];
+    chats[fid].push({
+      mine: true, text: textMsg, at: new Date().toISOString(),
+      media: media || null, media_type: mediaType || null,
+      media_expires: media ? new Date(Date.now() + 86400000).toISOString() : null
+    });
+    writeChats(chats);
+    $("chatText").value = ""; $("chatMediaFile").value = ""; $("chatMediaName").textContent = "No file";
+    renderChatThread();
+  };
+  if (file) {
+    const r = new FileReader();
+    r.onload = () => push(r.result, file.type.startsWith("video/") ? "video" : "image");
+    r.readAsDataURL(file);
+  } else push(null, null);
+}
+
+function syncFileName(i, l) { const f = $(i)?.files?.[0]; if ($(l)) $(l).textContent = f ? f.name : "No file"; }
+function onAvatarPicked() {
+  const f = $("avatarFile")?.files?.[0]; $("avatarFileName").textContent = f ? f.name : "No file chosen";
+  if (!f) return;
+  const r = new FileReader(); r.onload = () => { data.avatar_data = r.result; renderProfilePreview(); }; r.readAsDataURL(f);
+}
+function onBannerPicked() {
+  const f = $("bannerFile")?.files?.[0]; $("bannerFileName").textContent = f ? f.name : "No file chosen";
+  if (!f) return;
+  const isVid = f.type.startsWith("video/");
+  if (isVid && !hasActivePro()) { alert("Video banner requires PRO ($1)."); $("bannerFile").value = ""; return page("premium"); }
+  const r = new FileReader(); r.onload = () => { data.banner_data = r.result; data.banner_type = isVid ? "video" : "image"; renderProfilePreview(); }; r.readAsDataURL(f);
+}
+function renderProfilePreview() {
+  const box = $("profileLivePreviewCard"); if (!box) return;
+  const name = ($("displayName")?.value ?? data.name) || user?.email?.split("@")[0] || "Member";
+  const status = ($("customStatusInput")?.value ?? data.custom_status) || "Ready to build";
+  const bio = ($("bio")?.value ?? data.bio) || "Serious about making money online.";
+  const banner = data.banner_type === "video" ? `<video src="${data.banner_data}" autoplay muted loop playsinline></video>` : (data.banner_data ? `<img src="${data.banner_data}" alt="Banner">` : "");
+  const avatar = data.avatar_data ? `<img class="profile-avatar" src="${data.avatar_data}" alt="Avatar">` : `<div class="profile-avatar placeholder">${esc((name[0]||"M").toUpperCase())}</div>`;
+  const interests = (data.survey?.interests || []).map(i => `<span>${esc(i)}</span>`).join("");
+  box.innerHTML = `<div class="profile-showcase-card"><div class="profile-banner-box">${banner}</div><div class="profile-card-body"><div class="profile-card-top-row">${avatar}<span class="profile-status-pill">${esc(status)}</span></div><h3>${esc(name)} <span class="rank-chip">${hasActivePro() ? "PRO" : "Member"}</span></h3><p class="muted" style="margin-top:6px">${esc(bio)}</p><div class="interest-pills">${interests}</div></div></div>`;
+}
+function renderProfile() {
+  if ($("displayName")) $("displayName").value = data.name || "";
+  if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
+  if ($("bio")) $("bio").value = data.bio || "";
+  const s = data.survey || {};
+  if ($("profileSurveyBox")) $("profileSurveyBox").innerHTML = `Age: <b>${esc(s.age||"—")}</b> · Interests: <b>${esc((s.interests||[]).join(", ")||"—")}</b>`;
+  renderProfilePreview();
+}
+async function saveProfile() {
+  data.name = ($("displayName")?.value || "").trim();
+  data.custom_status = ($("customStatusInput")?.value || "").trim();
+  data.bio = ($("bio")?.value || "").trim();
+  await saveUserData(); renderProfilePreview();
+  if ($("profileMsg")) $("profileMsg").textContent = "Profile saved.";
+}
+
+const readWins = () => { try { return JSON.parse(localStorage.getItem(WINS_KEY) || "[]"); } catch { return []; } };
+const writeWins = v => localStorage.setItem(WINS_KEY, JSON.stringify(v || []));
+const readHelp = () => { try { return JSON.parse(localStorage.getItem(HELP_KEY) || "[]"); } catch { return []; } };
+const writeHelp = v => localStorage.setItem(HELP_KEY, JSON.stringify(v || []));
+function postWin() {
+  const t = ($("winText")?.value || "").trim(); if (!t) return;
+  const list = readWins(); list.unshift({ text: t, author: data.name || user?.email?.split("@")[0] || "Member", at: new Date().toISOString() });
+  writeWins(list); $("winText").value = ""; renderWins();
+}
+function renderWins() {
+  const box = $("winsList"); if (!box) return;
+  const list = readWins();
+  box.innerHTML = list.length ? list.map(w => `<div class="friend-row" style="flex-direction:column;align-items:flex-start"><b>${esc(w.author)}</b><div style="margin-top:4px">${esc(w.text)}</div></div>`).join("") : `<p class="muted">No wins yet.</p>`;
+}
+function postHelp() {
+  const t = ($("helpText")?.value || "").trim(); const tag = $("helpTag")?.value || "other"; if (!t) return;
+  const list = readHelp(); list.unshift({ text: t, tag, author: data.name || user?.email?.split("@")[0] || "Member", at: new Date().toISOString() });
+  writeHelp(list); $("helpText").value = ""; renderHelp();
+}
+function renderHelp() {
+  const box = $("helpList"); if (!box) return;
+  const list = readHelp();
+  box.innerHTML = list.length ? list.map(h => `<div class="friend-row" style="flex-direction:column;align-items:flex-start"><span class="rank-chip">${esc(h.tag)}</span><div style="margin-top:6px">${esc(h.text)}</div></div>`).join("") : `<p class="muted">No questions yet.</p>`;
+}
+
+function setTheme(name) {
+  document.documentElement.setAttribute("data-theme", name || "gold");
+  data.ui_theme = name || "gold";
+  document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.theme === data.ui_theme));
+  localStorage.setItem("mg_ui_theme", data.ui_theme);
+}
+function setFontSize(size) {
+  document.documentElement.setAttribute("data-fs", size || "md");
+  data.ui_fs = size || "md";
+  document.querySelectorAll(".fs-btn").forEach(b => b.classList.toggle("active", b.dataset.fs === data.ui_fs));
+  localStorage.setItem("mg_ui_fs", data.ui_fs);
+}
+function renderSettings() { setTheme(data.ui_theme); setFontSize(data.ui_fs); }
+
+async function saveUserData() {
+  if (!user) return;
+  try { localStorage.setItem("mg_user_data_" + user.id, JSON.stringify(data)); } catch {}
+  try { await db.from("user_data").upsert({ user_id: user.id, email: user.email, data, updated_at: new Date().toISOString() }); } catch (e) { console.warn(e); }
+}
+async function loadUserData() {
+  if (!user) return;
+  try { const local = localStorage.getItem("mg_user_data_" + user.id); if (local) data = { ...data, ...JSON.parse(local) }; } catch {}
+  try {
+    const { data: row } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle();
+    if (row?.data) data = { ...data, ...row.data };
+  } catch (e) { console.warn(e); }
+}
+
+function showAuth() { $("auth").classList.remove("hidden"); $("survey").classList.add("hidden"); $("app").classList.add("hidden"); }
+function showSurvey() { $("auth").classList.add("hidden"); $("survey").classList.remove("hidden"); $("app").classList.add("hidden"); showStep("stepAge"); }
+function showApp() {
+  $("auth").classList.add("hidden"); $("survey").classList.add("hidden"); $("app").classList.remove("hidden");
+  setTheme(data.ui_theme || localStorage.getItem("mg_ui_theme") || "gold");
+  setFontSize(data.ui_fs || localStorage.getItem("mg_ui_fs") || "md");
+  renderOwnerNotice(); renderPaths(); renderMedia(); renderProfile(); renderPremiumBox();
+}
+function showAppLocked() { data.access_locked = true; showApp(); page("home"); }
+
+async function afterLogin() { await loadUserData(); if (!data.survey_done) showSurvey(); else showApp(); }
+async function signUp() {
+  const { error } = await db.auth.signUp({ email: $("email").value.trim(), password: $("password").value });
+  $("authMsg").textContent = error ? error.message : "Account created. Log in now.";
+}
+async function signIn() {
+  const { data: res, error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+  if (error) return ($("authMsg").textContent = error.message);
+  user = res.user; await afterLogin();
+}
+async function signOut() { await db.auth.signOut(); user = null; showAuth(); }
+
+(async function init() {
+  const { data: { session } } = await db.auth.getSession();
+  if (session?.user) { user = session.user; await afterLogin(); } else showAuth();
 })();
 </script>
 </body>
