@@ -137,6 +137,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); }
     <button class="tab" data-g="registered" onclick="setGroup('registered')">Người đăng ký</button>
     <button class="tab" data-g="unpaid" onclick="setGroup('unpaid')">Người chưa đóng tiền</button>
     <button class="tab" data-g="pending_1m" onclick="setGroup('pending_1m')">Premium chờ 1 tháng</button>
+    <button class="tab" data-g="reports" onclick="setGroup('reports')">🚩 Reports</button>
   </div>
 
   <div class="panel">
@@ -151,6 +152,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); }
     </div>
     <div id="syncMsg" class="msg" style="margin-bottom:10px"></div>
     <div id="memberList" class="list"></div>
+    <div id="reportsPanel" class="hidden" style="margin-top:14px">
+      <h3 style="margin-bottom:10px;color:var(--gold-2)">User reports</h3>
+      <div id="reportList" class="list"></div>
+    </div>
   </div>
 </div>
 
@@ -196,7 +201,62 @@ function logoutAdmin() {
 function setGroup(g) {
   currentGroup = g;
   document.querySelectorAll("#groupTabs .tab").forEach(b => b.classList.toggle("active", b.dataset.g === g));
-  renderList();
+  const isRep = g === "reports";
+  $("memberList")?.classList.toggle("hidden", isRep);
+  $("reportsPanel")?.classList.toggle("hidden", !isRep);
+  if (isRep) loadReports();
+  else renderList();
+}
+
+let reports = [];
+async function loadReports() {
+  const box = $("reportList");
+  if (!box) return;
+  box.innerHTML = `<div style="color:var(--muted)">Đang tải reports...</div>`;
+  reports = [];
+  try {
+    const { data, error } = await db.from("user_reports").select("*").order("created_at", { ascending: false }).limit(100);
+    if (error) throw error;
+    reports = data || [];
+  } catch (e) {
+    try {
+      reports = JSON.parse(localStorage.getItem("mg_local_reports_v1") || "[]");
+    } catch { reports = []; }
+    box.innerHTML = `<div class="msg err">Chưa đọc được bảng user_reports (${e.message || e}). Hiện local fallback: ${reports.length}.</div>`;
+  }
+  renderReports();
+}
+
+function renderReports() {
+  const box = $("reportList"); if (!box) return;
+  if (!reports.length) {
+    box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px">Chưa có report nào.</div>`;
+    return;
+  }
+  box.innerHTML = reports.map(r => `
+    <div class="user-card">
+      <div class="user-top">
+        <div>
+          <b>🚩 ${esc(r.target_name || r.target_id || "Unknown")}</b>
+          <div style="color:var(--muted);font-size:12.5px">By ${esc(r.reporter_name || r.reporter_email || r.reporter_id)} · ${esc(r.status || "open")}</div>
+          <div style="margin-top:6px">${esc(r.reason || "")}</div>
+        </div>
+        <div class="countdown">${r.created_at ? new Date(r.created_at).toLocaleString() : ""}</div>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" onclick="markReport('${esc(r.id)}','reviewed')">Đã xem</button>
+        <button class="btn danger" onclick="markReport('${esc(r.id)}','closed')">Đóng</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function markReport(id, status) {
+  try {
+    await db.from("user_reports").update({ status }).eq("id", id);
+  } catch {}
+  reports = reports.map(r => String(r.id) === String(id) ? { ...r, status } : r);
+  renderReports();
 }
 
 function classifyMember(m) {
